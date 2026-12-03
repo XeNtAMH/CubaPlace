@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+backend/.venv/
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
+
+# Entorno
+.env
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.wrangler/
+frontend/.wrangler-dry-run/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

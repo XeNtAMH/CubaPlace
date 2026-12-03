@@ -1,0 +1,91 @@
+# CubaPlace
+
+Marketplace inmobiliario para Cuba: los vendedores pagan una suscripción mensual por transferencia (Transfermóvil a tarjeta BPA) y publican sus inmuebles; los compradores exploran y contactan sin crear cuenta.
+
+- **Backend:** Django 5 + Django REST Framework + JWT
+- **Frontend:** React 19 + Vite + React Router
+- **Datos y archivos:** Supabase Postgres + Supabase Storage (S3 compatible)
+- **Correo:** Brevo SMTP (verificación y recuperación de contraseña)
+- **Documentación completa:** [doc.md](doc.md)
+
+## Funcionalidad principal
+
+- Planes mensuales en CUP: **Básico 200**, **Profesional 500** y **Agencia 700**.
+- Cobro externo: la app muestra la tarjeta BPA y los pasos de Transfermóvil; **no registra pagos**.
+- El administrador activa manualmente 1 mes y elige el plan con el que se activa la cuenta.
+- Verificación de correo antes de publicar (los borradores sí se pueden guardar).
+- Recuperación de contraseña por correo.
+- Confirmación al cerrar sesión.
+- Notas internas por vendedor en el panel admin.
+- Moderación de anuncios (ocultar, mostrar, destacar) y auditoría de acciones.
+- SEO: metadatos por página, Open Graph, JSON-LD, `sitemap.xml` y `robots.txt`.
+- Seguridad: Argon2, cabeceras CSP/HSTS en el Worker, rate limiting y rutas privadas `noindex`.
+
+## Inicio rápido
+
+### 1. Backend
+
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver 127.0.0.1:8000
+```
+
+API: <http://127.0.0.1:8000/api/> · Documentación: <http://127.0.0.1:8000/api/docs/> · Admin Django: <http://127.0.0.1:8000/admin/>
+
+### 2. Frontend
+
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+App: <http://127.0.0.1:5173/>
+
+## Datos de demostración (opcional)
+
+La base de datos de desarrollo parte vacía. Crea tu propio administrador con:
+
+```bash
+cd backend
+python manage.py createsuperuser
+```
+
+Si necesitas contenido de ejemplo para probar la interfaz, ejecuta `python manage.py seed_demo` en local. Ese comando crea vendedores, anuncios y contactos de prueba; **no lo ejecutes en producción**.
+
+## Estructura
+
+```text
+CubaPlace/
+├── backend/          Django, DRF, migraciones y seed de demo
+├── frontend/         React + Vite + Worker de Cloudflare
+├── render.yaml       Blueprint de despliegue del backend en Render
+├── doc.md            Arquitectura, API, despliegue y mejoras
+├── README.md
+└── .gitignore
+```
+
+## Despliegue
+
+- **Backend (Render):** importa el repositorio como Blueprint; `render.yaml` crea `cubaplace-api` usando `backend/build.sh`. Configura `DATABASE_URL`, Brevo, Supabase Storage y los dominios reales.
+- **Frontend (Cloudflare Workers):** copia `frontend/.env.production.example` a `frontend/.env.production`, ajusta `API_ORIGIN` en `frontend/wrangler.jsonc` y ejecuta `npm run deploy`.
+- El Worker sirve la SPA y proxifica `/api`, `/robots.txt` y `/sitemap.xml` al backend, por lo que el navegador usa el mismo origen.
+
+Detalle paso a paso en [doc.md](doc.md#14-despliegue).
+
+## Notas
+
+- Sin `DATABASE_URL`, el backend usa SQLite local. En producción se configura Supabase Postgres.
+- Sin `SUPABASE_S3_ENDPOINT`, las imágenes se guardan en `backend/media/`.
+- Para enviar correos reales, configura las variables `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER` y `EMAIL_HOST_PASSWORD` de Brevo en `backend/.env`. Sin `EMAIL_HOST`, los correos se imprimen en la consola.
+- Configura `BILLING_CARD_NUMBER`, `BILLING_CARD_HOLDER`, `BILLING_CONTACT_PHONE` y `BILLING_CONTACT_EMAIL` para mostrar los datos reales de cobro por Transfermóvil.
+- En Windows, si Vite falla con `Cannot find native binding`, ejecuta:
+  `npm install @rolldown/binding-win32-x64-msvc --no-save --no-audit --no-fund`
+- `seed_demo` borra y recrea los vendedores de demostración; no lo ejecutes en producción.
