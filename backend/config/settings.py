@@ -163,6 +163,18 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ---------------------------------------------------------------------------
 SUPABASE_S3_ENDPOINT = env("SUPABASE_S3_ENDPOINT")
 SUPABASE_STORAGE_BUCKET = env("SUPABASE_STORAGE_BUCKET", "cubaplace")
+SUPABASE_PUBLIC_DOMAIN = env("SUPABASE_PUBLIC_DOMAIN")
+if not SUPABASE_PUBLIC_DOMAIN and SUPABASE_S3_ENDPOINT:
+    # Supabase sirve los objetos públicos en /storage/v1/object/public/<bucket>.
+    SUPABASE_PUBLIC_DOMAIN = (
+        SUPABASE_S3_ENDPOINT.rstrip("/")
+        .replace(
+            "/storage/v1/s3",
+            f"/storage/v1/object/public/{SUPABASE_STORAGE_BUCKET}",
+        )
+        .replace("https://", "")
+        .replace("http://", "")
+    )
 if SUPABASE_S3_ENDPOINT:
     STORAGES = {
         "default": {
@@ -173,6 +185,7 @@ if SUPABASE_S3_ENDPOINT:
                 "bucket_name": SUPABASE_STORAGE_BUCKET,
                 "endpoint_url": SUPABASE_S3_ENDPOINT,
                 "region_name": env("SUPABASE_S3_REGION", "us-east-1"),
+                "custom_domain": SUPABASE_PUBLIC_DOMAIN or None,
                 "default_acl": None,
                 "file_overwrite": False,
                 "querystring_auth": False,

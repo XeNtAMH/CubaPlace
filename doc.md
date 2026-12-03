@@ -1183,6 +1183,8 @@ pip install -r requirements.txt
 
 - Las credenciales S3 solo viven en el backend.
 - No exponer `SUPABASE_S3_SECRET_KEY` en el frontend.
+- El bucket debe permitir lectura pública: las URLs se generan con el endpoint público `/storage/v1/object/public/<bucket>`.
+- `SUPABASE_PUBLIC_DOMAIN` se deduce del endpoint S3 y del bucket. Solo defínelo si usas un dominio/CDN propio, sin `https://`.
 - Si el bucket es privado, cambiar `querystring_auth` a `True` y usar URLs firmadas.
 - Configurar políticas de retención y backups.
 - Para CDN de imágenes, se puede poner Cloudflare delante del bucket.
@@ -1204,12 +1206,18 @@ Pasos:
    - `DATABASE_URL` (Supabase Postgres, con `sslmode=require`).
    - `EMAIL_HOST_USER` y `EMAIL_HOST_PASSWORD` (Brevo SMTP).
    - `BILLING_CARD_NUMBER`, `BILLING_CARD_HOLDER`, `BILLING_CONTACT_PHONE`.
-   - Credenciales de Supabase Storage.
-5. Ajusta `DJANGO_ALLOWED_HOSTS`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS` y `CSRF_TRUSTED_ORIGINS` a tus dominios reales.
+   - `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_ACCESS_KEY`, `SUPABASE_S3_SECRET_KEY`.
+   - Opcional: `SUPABASE_STORAGE_BUCKET` y `SUPABASE_PUBLIC_DOMAIN`.
+5. Ajusta `DJANGO_ALLOWED_HOSTS`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS` y `CSRF_TRUSTED_ORIGINS` a tus dominios reales. `RENDER_EXTERNAL_HOSTNAME` se añade solo.
 6. Render ejecuta:
    - Build: `bash build.sh` (`pip install`, `collectstatic`, `migrate`).
    - Start: `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`.
 7. Verifica `https://TU-API.onrender.com/api/health/`.
+8. Crea el administrador de producción desde la Shell de Render:
+   ```bash
+   python manage.py createsuperuser
+   ```
+   Usa un correo y una contraseña fuertes. No reutilices credenciales de demo.
 
 Notas:
 
@@ -1218,6 +1226,7 @@ Notas:
 - El health check está en `/api/health/`.
 - No ejecutes `seed_demo` en producción.
 - En el plan free el servicio se duerme; el primer request puede tardar.
+- Programa `python manage.py sync_subscriptions` a diario con un Cron Job de Render (mismo `rootDir` y variables de entorno).
 
 ### 14.2. Frontend en Cloudflare Workers
 
@@ -1225,11 +1234,12 @@ El frontend se despliega como Worker con assets estáticos (`frontend/wrangler.j
 
 Pasos:
 
-1. Copia `frontend/.env.production.example` a `frontend/.env.production` y deja `VITE_API_URL=/api`.
+1. Copia `frontend/.env.production.example` a `frontend/.env.production` y deja `VITE_API_URL=/api` (en producción ya es el valor por defecto).
 2. Ajusta `API_ORIGIN` en `wrangler.jsonc` a la URL real del backend en Render.
 3. Autentica Wrangler: `npx wrangler login`.
 4. Compila y despliega: `npm run deploy` (equivale a `npm run build && wrangler deploy`).
-5. Cloudflare publica el Worker y los assets de `dist`.
+5. En Cloudflare, **Workers & Pages → cubaplace-frontend → Settings → Domains & Routes**, añade tu dominio (`cubaplace.app`).
+6. Cloudflare publica el Worker y los assets de `dist`.
 
 El Worker:
 

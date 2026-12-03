@@ -74,8 +74,8 @@ CubaPlace/
 
 ## Despliegue
 
-- **Backend (Render):** importa el repositorio como Blueprint; `render.yaml` crea `cubaplace-api` usando `backend/build.sh`. Configura `DATABASE_URL`, Brevo, Supabase Storage y los dominios reales.
-- **Frontend (Cloudflare Workers):** copia `frontend/.env.production.example` a `frontend/.env.production`, ajusta `API_ORIGIN` en `frontend/wrangler.jsonc` y ejecuta `npm run deploy`.
+- **Backend (Render):** importa el repositorio como Blueprint; `render.yaml` crea `cubaplace-api` usando `backend/build.sh`. Configura `DATABASE_URL`, Brevo, Supabase Storage (bucket público) y los dominios reales. Crea el superusuario con `python manage.py createsuperuser` desde la Shell de Render.
+- **Frontend (Cloudflare Workers):** ajusta `API_ORIGIN` en `frontend/wrangler.jsonc`, ejecuta `npm run deploy` y añade el dominio en Cloudflare. `VITE_API_URL=/api` ya es el valor por defecto en producción.
 - El Worker sirve la SPA y proxifica `/api`, `/robots.txt` y `/sitemap.xml` al backend, por lo que el navegador usa el mismo origen.
 
 Detalle paso a paso en [doc.md](doc.md#14-despliegue).
