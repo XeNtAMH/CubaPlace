@@ -153,6 +153,11 @@ export function DashboardLayout({ admin = false }) {
               <Building2 size={17} /> Panel de vendedor
             </Link>
           )}
+          {!admin && user?.is_staff && (
+            <Link to="/admin" className="dash-foot-link">
+              <ShieldCheck size={17} /> Volver a administración
+            </Link>
+          )}
           <Link to="/" className="dash-foot-link">
             <ExternalLink size={17} /> Ver el sitio
           </Link>
