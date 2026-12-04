@@ -1,8 +1,17 @@
 import axios from "axios";
+import { Capacitor } from "@capacitor/core";
 
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.PROD ? "/api" : "http://127.0.0.1:8000/api");
+const NATIVE_API_URL = "https://cubaplace-api.onrender.com/api";
+const configuredApiUrl = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
+// En Android no existe el Worker de Cloudflare que proxifica /api, así que la
+// app nativa siempre necesita una URL absoluta. Si el build de Android no trae
+// VITE_API_URL, se usa la API de producción como respaldo seguro.
+const API_URL = Capacitor.isNativePlatform()
+  ? /^https?:\/\//i.test(configuredApiUrl)
+    ? configuredApiUrl
+    : NATIVE_API_URL
+  : configuredApiUrl || (import.meta.env.PROD ? "/api" : "http://127.0.0.1:8000/api");
 
 const ACCESS_KEY = "cubaplace_access";
 const REFRESH_KEY = "cubaplace_refresh";

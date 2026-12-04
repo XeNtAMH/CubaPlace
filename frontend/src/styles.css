@@ -823,6 +823,16 @@ ol {
   color: rgba(247, 243, 234, 0.45);
 }
 
+.footer-legal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.footer-legal a:hover {
+  color: var(--white);
+}
+
 /* --------------------------------- home --------------------------------- */
 
 .hero {
@@ -4812,5 +4822,136 @@ ol {
 
   .lightbox-nav.next {
     right: 8px;
+  }
+}
+
+/* --------------------------------- legal --------------------------------- */
+
+.legal-page {
+  max-width: 860px;
+}
+
+.legal-head {
+  margin-bottom: 26px;
+}
+
+.legal-head h1 {
+  margin-top: 8px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+}
+
+.legal-head p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.legal-content {
+  padding: 34px 38px;
+}
+
+.legal-content h2 {
+  margin-top: 28px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.legal-content h2:first-child {
+  margin-top: 0;
+}
+
+.legal-content p,
+.legal-content ul {
+  margin-top: 8px;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+
+.legal-content ul,
+.legal-content ol {
+  padding-left: 20px;
+}
+
+.legal-content ul {
+  list-style: disc;
+}
+
+.legal-content ol {
+  list-style: decimal;
+}
+
+.legal-content li + li {
+  margin-top: 4px;
+}
+
+.legal-steps li + li {
+  margin-top: 8px;
+}
+
+.legal-action {
+  margin-top: 18px;
+}
+
+.legal-action .btn {
+  display: inline-flex;
+}
+
+.legal-content a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-back {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.legal-back a {
+  font-weight: 600;
+}
+
+/* ------------------------- APK Android / safe areas ------------------------ */
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.site-shell,
+.dash-shell {
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+.dash-sidebar {
+  height: calc(100vh - var(--safe-top) - var(--safe-bottom));
+}
+
+.modal-backdrop {
+  padding-top: calc(var(--safe-top) + 24px);
+  padding-bottom: calc(var(--safe-bottom) + 24px);
+}
+
+@media (max-width: 640px) {
+  .modal-backdrop {
+    padding-top: calc(var(--safe-top) + 12px);
+    padding-bottom: calc(var(--safe-bottom) + 12px);
+  }
+
+  .toast-stack {
+    top: calc(var(--safe-top) + 12px);
+  }
+
+  .footer-legal {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .legal-content {
+    padding: 24px 20px;
   }
 }

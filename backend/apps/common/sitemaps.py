@@ -29,7 +29,7 @@ class StaticViewSitemap(FrontendSitemap):
     changefreq = "weekly"
 
     def items(self):
-        return ("/", "/propiedades")
+        return ("/", "/propiedades", "/privacidad", "/eliminar-cuenta")
 
     def location(self, item):
         return item

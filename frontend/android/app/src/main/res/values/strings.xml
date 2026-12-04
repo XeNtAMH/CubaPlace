@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CubaPlace</string>
+    <string name="title_activity_main">CubaPlace</string>
+    <string name="package_name">com.cubaplace.mobile</string>
+    <string name="custom_url_scheme">com.cubaplace.mobile</string>
+</resources>

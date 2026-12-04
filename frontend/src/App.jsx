@@ -10,6 +10,8 @@ import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
+import Privacy from "./pages/Privacy";
+import DeleteAccount from "./pages/DeleteAccount";
 import NotFound from "./pages/NotFound";
 import SellerDashboard from "./pages/seller/Dashboard";
 import MyProperties from "./pages/seller/MyProperties";
@@ -33,6 +35,8 @@ export default function App() {
         <Route path="recuperar-contrasena" element={<ForgotPassword />} />
         <Route path="restablecer-contrasena" element={<ResetPassword />} />
         <Route path="verificar-correo" element={<VerifyEmail />} />
+        <Route path="privacidad" element={<Privacy />} />
+        <Route path="eliminar-cuenta" element={<DeleteAccount />} />
         <Route path="*" element={<NotFound />} />
       </Route>
 

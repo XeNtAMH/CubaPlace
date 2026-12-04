@@ -1,0 +1,22 @@
+ext {
+    minSdkVersion = 24
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+    // Build Tools 36 ya está instalado; se fija para no depender del valor por
+    // defecto de AGP, que en esta versión apunta a 35.
+    buildToolsVersion = '36.0.0'
+    // Versiones estables compatibles con AGP 8.7.2 y API 36. Se mantienen por
+    // debajo de las de Capacitor 8 para poder compilar sin descargar Gradle
+    // 8.14.3 en redes lentas; se pueden subir cuando haya mejor conexión.
+    androidxActivityVersion = '1.9.3'
+    androidxAppCompatVersion = '1.7.0'
+    androidxCoordinatorLayoutVersion = '1.2.0'
+    androidxCoreVersion = '1.15.0'
+    androidxFragmentVersion = '1.8.4'
+    coreSplashScreenVersion = '1.0.1'
+    androidxWebkitVersion = '1.12.1'
+    junitVersion = '4.13.2'
+    androidxJunitVersion = '1.3.0'
+    androidxEspressoCoreVersion = '3.7.0'
+    cordovaAndroidVersion = '14.0.1'
+}

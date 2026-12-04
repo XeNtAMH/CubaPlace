@@ -13,6 +13,7 @@ backend/staticfiles/
 **/.env.*
 !**/.env.example
 !**/.env.production.example
+!**/.env.android.example
 
 # Node / frontend
 frontend/node_modules/
@@ -20,6 +21,20 @@ frontend/dist/
 frontend/.vite/
 frontend/.wrangler/
 frontend/.wrangler-dry-run/
+
+# Android / Capacitor
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/local.properties
+frontend/android/captures/
+frontend/android/.idea/
+frontend/android/keystore.properties
+frontend/android/keystore/
+frontend/android/*.jks
+frontend/android/*.keystore
+*.jks
+*.keystore
 
 # Sistema / editores
 .DS_Store

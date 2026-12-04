@@ -65,8 +65,9 @@ Si necesitas contenido de ejemplo para probar la interfaz, ejecuta `python manag
 ```text
 CubaPlace/
 ├── backend/          Django, DRF, migraciones y seed de demo
-├── frontend/         React + Vite + Worker de Cloudflare
+├── frontend/         React + Vite + Worker de Cloudflare + proyecto Android
 ├── render.yaml       Blueprint de despliegue del backend en Render
+├── ANDROID.md        Compilación de APK/AAB y publicación en Play Store
 ├── doc.md            Arquitectura, API, despliegue y mejoras
 ├── README.md
 └── .gitignore
@@ -79,6 +80,19 @@ CubaPlace/
 - El Worker sirve la SPA y proxifica `/api`, `/robots.txt` y `/sitemap.xml` al backend, por lo que el navegador usa el mismo origen.
 
 Detalle paso a paso en [doc.md](doc.md#14-despliegue).
+
+## Android
+
+La app Android usa Capacitor 8 y reutiliza el mismo frontend y la misma API. Para compilar un APK de prueba o un AAB de Play Store:
+
+```bash
+cd frontend
+copy .env.android.example .env.android
+npm run android:sync
+npm run android:open
+```
+
+Guía completa de requisitos, firma, generación de AAB y publicación en Play Store en [ANDROID.md](ANDROID.md).
 
 ## Notas
 

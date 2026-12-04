@@ -1305,81 +1305,98 @@ También se puede llamar `sync_expired_subscriptions()` desde una tarea de Celer
 
 ## 15. App móvil / APK
 
-### 15.1. Enfoque recomendado
+### 15.1. Enfoque implementado
 
-Crear una app con **React Native + Expo** que consuma la misma API REST.
+La app Android usa **Capacitor 8** para envolver el mismo frontend React. No se
+reescribió la interfaz: se comparte código, diseño, autenticación y API con la
+web.
 
-Ventajas:
+- Nombre: **CubaPlace**
+- Application ID: `com.cubaplace.mobile`
+- Frontend: React + Vite
+- Contenedor: Capacitor 8
+- API: `https://cubaplace-api.onrender.com/api`
+- Proyecto nativo: `frontend/android`
 
-- Reutiliza el conocimiento de React.
-- Un solo código para Android e iOS.
-- `expo-secure-store` para tokens.
-- `expo-notifications` para push.
-- `expo-linking` para deep links a anuncios.
-- `eas build` genera APK/AAB.
+La guía completa de compilación, firma y Play Store está en
+[ANDROID.md](ANDROID.md).
 
-### 15.2. Pantallas del comprador
+### 15.2. Configuración
 
-- Inicio con destacados.
-- Catálogo con filtros.
-- Ficha del inmueble.
-- Galería.
-- Contacto por WhatsApp/teléfono/formulario.
-- Favoritos locales (AsyncStorage).
-- Búsqueda.
+`frontend/capacitor.config.json` define:
 
-El comprador sigue sin registrarse.
+- `appId`, `appName` y `webDir`.
+- Esquema HTTPS del WebView.
+- Splash screen y barra de estado con los colores de CubaPlace.
+- Teclado con `resize: body`.
+- Bloqueo de contenido mixto.
 
-### 15.3. Pantallas del vendedor
+El build de Android usa `frontend/.env.android`:
 
-- Login.
-- Dashboard.
-- Mis anuncios.
-- Crear/editar anuncio.
-- Subir fotos desde cámara/galería.
-- Bandeja de contactos.
-- Suscripción y estado.
-- Notificaciones.
-
-### 15.4. Autenticación
-
-- Guardar access y refresh en `SecureStore`.
-- Renovar en `401`.
-- Cerrar sesión y borrar tokens.
-- No guardar contraseña.
-
-### 15.5. Push
-
-- Registrar token del dispositivo.
-- Nuevo lead → notificación al vendedor.
-- Suscripción por vencer → recordatorio.
-- Nuevo anuncio en ciudad favorita → opcional.
-
-Requiere un modelo `DeviceToken` y un servicio de envío (Expo Push, FCM).
-
-### 15.6. Deep links
-
-- `cubaplace://propiedades/{slug}`
-- `https://cubaplace.app/propiedades/{slug}`
-
-### 15.7. Build APK
-
-```bash
-npm install -g eas-cli
-eas login
-eas build:configure
-eas build -p android --profile preview
+```env
+VITE_API_URL=https://cubaplace-api.onrender.com/api
 ```
 
-Para Play Store: `eas build -p android --profile production` y subir el AAB.
+No se usa `/api` relativo porque en la APK no existe el Worker de Cloudflare.
 
-### 15.8. Consideraciones
+### 15.3. Comandos
 
-- La API debe tener versionado (`/api/v1/`) antes de publicar la app, para no romper clientes antiguos.
-- Configurar CORS no aplica a apps nativas, pero sí `ALLOWED_HOSTS`.
-- Manejar errores de red y modo offline.
-- Tamaño de imágenes: usar URLs optimizadas o transformaciones CDN.
-- Actualizaciones OTA con Expo Updates.
+```bash
+cd frontend
+npm run android:sync
+npm run android:open
+npm run android:run
+npm run android:debug
+npm run android:release
+```
+
+- `android:sync` compila en modo Android y copia los assets.
+- `android:open` abre Android Studio.
+- `android:run` compila e instala el APK debug en un dispositivo/emulador.
+- `android:debug` genera un APK de prueba.
+- `android:release` genera el AAB firmado para Play Store.
+
+Los scripts detectan el JDK 21 de Android Studio y el SDK automáticamente, sin
+depender del `java` del sistema.
+
+### 15.4. Autenticación y sesión
+
+Se reutiliza el sistema JWT actual. En la WebView, los tokens se guardan en
+`localStorage`; el refresh automático y el cierre de sesión funcionan igual que
+en la web.
+
+Para una versión futura de mayor seguridad se puede migrar a un almacenamiento
+nativo cifrado, pero no es obligatorio para publicar la primera versión.
+
+### 15.5. CORS
+
+Los orígenes internos de Capacitor están permitidos en el backend:
+
+```text
+https://localhost
+http://localhost
+capacitor://localhost
+```
+
+Están incluidos en `backend/config/settings.py` y en `render.yaml`. Si Render
+tiene una variable `CORS_ALLOWED_ORIGINS` manual, deben aparecer también allí.
+
+### 15.6. Firma y Play Store
+
+- La keystore se guarda fuera del repositorio.
+- `frontend/android/keystore.properties` no se versiona.
+- El AAB se genera en
+  `frontend/android/app/build/outputs/bundle/release/app-release.aab`.
+- Antes de cada envío se incrementa `versionCode`.
+- Play Store exige política de privacidad: `https://cubaplace.app/privacidad`.
+
+### 15.7. Pendientes opcionales
+
+- App Links para abrir enlaces de verificación directamente en la app.
+- Push notifications con Firebase.
+- Cámara nativa con `@capacitor/camera`.
+- Selector nativo para compartir anuncios.
+- Versionado de API (`/api/v1/`) antes de publicar clientes antiguos.
 
 ---
 

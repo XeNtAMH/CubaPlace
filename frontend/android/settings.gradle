@@ -1,0 +1,27 @@
+// Los módulos de Capacitor declaran su propio AGP 8.13.0 en su buildscript.
+// Este proyecto compila con Gradle 8.11.1, así que se fuerza la misma versión
+// de AGP y se añaden espejos accesibles antes de evaluar cada submódulo.
+gradle.beforeProject { project ->
+    project.buildscript.repositories {
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+    }
+    project.buildscript.configurations.configureEach {
+        resolutionStrategy.force 'com.android.tools.build:gradle:8.7.2'
+    }
+
+    // AGP 8.7.2 pide Build Tools 34 por defecto en los módulos de librería.
+    // Este equipo tiene instalados 35 y 36, así que se fija 36 en todos.
+    project.plugins.withId('com.android.application') {
+        project.android.buildToolsVersion = '36.0.0'
+    }
+    project.plugins.withId('com.android.library') {
+        project.android.buildToolsVersion = '36.0.0'
+    }
+}
+
+include ':app'
+include ':capacitor-cordova-android-plugins'
+project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
+
+apply from: 'capacitor.settings.gradle'

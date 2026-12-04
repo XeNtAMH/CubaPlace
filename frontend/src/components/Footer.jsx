@@ -53,7 +53,11 @@ export function Footer() {
 
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} CubaPlace. Todos los derechos reservados.</span>
-        <span>Hecho con cariño en Cuba 🇨🇺</span>
+        <span className="footer-legal">
+          <Link to="/privacidad">Privacidad</Link>
+          <Link to="/eliminar-cuenta">Eliminar cuenta</Link>
+          <span>Hecho con cariño en Cuba 🇨🇺</span>
+        </span>
       </div>
     </footer>
   );
