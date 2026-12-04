@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cubaplace-frontend",
+  "name": "cubaplace",
   "main": "worker.js",
   "compatibility_date": "2026-12-03",
   "observability": {
