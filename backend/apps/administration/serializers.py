@@ -24,7 +24,6 @@ class AdminSellerSerializer(serializers.ModelSerializer):
             "phone",
             "whatsapp",
             "is_verified",
-            "email_verified",
             "admin_notes",
             "is_active",
             "created_at",

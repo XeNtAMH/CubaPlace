@@ -7,6 +7,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.billing.serializers import SubscriptionSerializer
+from apps.billing.services import get_effective_subscription
 from apps.common.images import optimize_image
 from apps.leads.models import Lead
 from apps.leads.serializers import LeadCreateSerializer, LeadSerializer
@@ -121,7 +122,7 @@ class MyDashboardView(APIView):
         user = request.user
         properties = Property.objects.alive().filter(owner=user)
         public = Property.objects.public().filter(owner=user)
-        subscription = getattr(user, "subscription", None)
+        subscription = get_effective_subscription(user)
         recent_leads = (
             Lead.objects.filter(seller=user)
             .select_related("property")
@@ -193,16 +194,20 @@ class MyPropertyViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"])
     def publish(self, request, pk=None):
-        if not request.user.email_verified:
-            return Response(
-                {
-                    "detail": (
-                        "Verifica tu correo electrónico antes de publicar. "
-                        "Puedes guardar el anuncio como borrador mientras tanto."
-                    )
-                },
-                status=status.HTTP_403_FORBIDDEN,
-            )
+        if not request.user.is_staff:
+            subscription = getattr(request.user, "subscription", None)
+            if subscription is None or not subscription.has_access:
+                return Response(
+                    {
+                        "detail": (
+                            "Tu cuenta aún no está activa. Realiza el pago por "
+                            "Transfermóvil y contacta al administrador para "
+                            "activar tu plan. Mientras tanto puedes guardar el "
+                            "anuncio como borrador."
+                        )
+                    },
+                    status=status.HTTP_403_FORBIDDEN,
+                )
         property_obj = self.get_object()
         property_obj.status = Property.Status.PUBLISHED
         property_obj.save(update_fields=["status", "published_at", "updated_at"])
@@ -223,6 +228,8 @@ class MyPropertyViewSet(viewsets.ModelViewSet):
         return Response(self.get_serializer(property_obj).data)
 
     def _plan_image_limit(self):
+        if self.request.user.is_staff:
+            return None
         subscription = getattr(self.request.user, "subscription", None)
         plan = subscription.plan if subscription else None
         return plan.max_images_per_property if plan else 8
@@ -236,12 +243,13 @@ class MyPropertyViewSet(viewsets.ModelViewSet):
                 {"detail": "Adjunta una imagen en el campo 'image'."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        if property_obj.images.count() >= self._plan_image_limit():
+        image_limit = self._plan_image_limit()
+        if image_limit is not None and property_obj.images.count() >= image_limit:
             return Response(
                 {
                     "detail": (
-                        f"Tu plan permite {self._plan_image_limit()} imágenes por "
-                        "anuncio. Elimina una o mejora tu plan."
+                        f"Tu plan permite {image_limit} imágenes por anuncio. "
+                        "Elimina una o mejora tu plan."
                     )
                 },
                 status=status.HTTP_400_BAD_REQUEST,

@@ -8,8 +8,6 @@ import PropertyDetail from "./pages/PropertyDetail";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import VerifyEmail from "./pages/VerifyEmail";
 import Privacy from "./pages/Privacy";
 import DeleteAccount from "./pages/DeleteAccount";
 import NotFound from "./pages/NotFound";
@@ -33,8 +31,6 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="registro" element={<Register />} />
         <Route path="recuperar-contrasena" element={<ForgotPassword />} />
-        <Route path="restablecer-contrasena" element={<ResetPassword />} />
-        <Route path="verificar-correo" element={<VerifyEmail />} />
         <Route path="privacidad" element={<Privacy />} />
         <Route path="eliminar-cuenta" element={<DeleteAccount />} />
         <Route path="*" element={<NotFound />} />

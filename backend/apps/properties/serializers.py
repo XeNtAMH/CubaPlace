@@ -208,31 +208,50 @@ class SellerPropertySerializer(serializers.ModelSerializer):
         user = request.user if request else None
         new_status = attrs.get("status", self.instance.status if self.instance else None)
 
-        if new_status == Property.Status.PUBLISHED and user:
-            if not getattr(user, "email_verified", False):
+        if (
+            new_status == Property.Status.PUBLISHED
+            and user
+            and not user.is_staff
+        ):
+            was_published = bool(
+                self.instance and self.instance.status == Property.Status.PUBLISHED
+            )
+            subscription = getattr(user, "subscription", None)
+
+            # Solo se bloquea el paso a "publicado". Un anuncio que ya estaba
+            # publicado puede seguir editándose aunque el plan haya vencido:
+            # seguirá oculto hasta que el administrador lo reactive.
+            if not was_published and (
+                subscription is None or not subscription.has_access
+            ):
                 raise serializers.ValidationError(
                     {
                         "status": (
-                            "Verifica tu correo electrónico antes de publicar. "
-                            "Puedes guardar el anuncio como borrador mientras tanto."
+                            "Tu cuenta aún no está activa. Realiza el pago por "
+                            "Transfermóvil y contacta al administrador para "
+                            "activar tu plan. Mientras tanto puedes guardar el "
+                            "anuncio como borrador."
                         )
                     }
                 )
-            subscription = getattr(user, "subscription", None)
-            plan = subscription.plan if subscription else None
-            if plan and plan.max_active_listings:
+
+            if (
+                subscription
+                and subscription.has_access
+                and subscription.plan.max_active_listings
+            ):
                 published = user.properties.alive().filter(
                     status=Property.Status.PUBLISHED
                 )
                 if self.instance:
                     published = published.exclude(pk=self.instance.pk)
-                if published.count() >= plan.max_active_listings:
+                if published.count() >= subscription.plan.max_active_listings:
                     raise serializers.ValidationError(
                         {
                             "status": (
-                                f"Tu plan {plan.name} permite "
-                                f"{plan.max_active_listings} anuncios publicados. "
-                                "Archiva uno o mejora tu plan."
+                                f"Tu plan {subscription.plan.name} permite "
+                                f"{subscription.plan.max_active_listings} anuncios "
+                                "publicados. Archiva uno o mejora tu plan."
                             )
                         }
                     )

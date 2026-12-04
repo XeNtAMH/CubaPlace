@@ -276,34 +276,16 @@ CORS_ALLOW_CREDENTIALS = False
 CORS_URLS_REGEX = r"^/api/.*$"
 
 # ---------------------------------------------------------------------------
-# Correo transaccional (Brevo SMTP en producción)
+# URL pública del frontend (sitemap, robots.txt y enlaces internos)
 # ---------------------------------------------------------------------------
-# Si EMAIL_HOST está configurado se usa SMTP automáticamente. En desarrollo,
-# sin SMTP, los correos se imprimen en la consola del backend.
-EMAIL_HOST = env("EMAIL_HOST", "")
-_default_backend = (
-    "django.core.mail.backends.smtp.EmailBackend"
-    if EMAIL_HOST
-    else "django.core.mail.backends.console.EmailBackend"
-)
-EMAIL_BACKEND = env("EMAIL_BACKEND", _default_backend)
-EMAIL_PORT = int(env("EMAIL_PORT", "587"))
-EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
-EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", False)
-EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
-EMAIL_TIMEOUT = int(env("EMAIL_TIMEOUT", "15"))
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "CubaPlace <no-reply@cubaplace.app>")
-
-# URL del frontend usada en los enlaces de verificación y recuperación.
 FRONTEND_URL = env("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 
 # ---------------------------------------------------------------------------
 # Datos de cobro (pago externo por Transfermóvil a una tarjeta BPA)
 # ---------------------------------------------------------------------------
-BILLING_CARD_NUMBER = env("BILLING_CARD_NUMBER", "")
+BILLING_CARD_NUMBER = env("BILLING_CARD_NUMBER", "9204129979085901")
 BILLING_CARD_HOLDER = env("BILLING_CARD_HOLDER", "Titular de CubaPlace")
-BILLING_CONTACT_PHONE = env("BILLING_CONTACT_PHONE", "")
+BILLING_CONTACT_PHONE = env("BILLING_CONTACT_PHONE", "+53 56203081")
 BILLING_CONTACT_EMAIL = env("BILLING_CONTACT_EMAIL", "pedroglzzz08@gmail.com")
 
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024

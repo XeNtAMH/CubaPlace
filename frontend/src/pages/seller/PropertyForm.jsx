@@ -5,6 +5,7 @@ import {
   Building2,
   ImagePlus,
   Info,
+  MessageCircle,
   Plus,
   Save,
   Star,
@@ -13,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { api, getErrorMessage } from "../../lib/api";
-import { usePageTitle } from "../../lib/format";
+import { usePageTitle, whatsappLink } from "../../lib/format";
 import {
   AMENITY_SUGGESTIONS,
   CURRENCIES,
@@ -25,6 +26,10 @@ import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { DashHeader } from "../../components/DashHeader";
 import { PageLoading } from "../../components/Spinner";
+
+const SUPPORT_WHATSAPP = import.meta.env.VITE_SUPPORT_WHATSAPP || "5356203081";
+const ACTIVATION_MESSAGE =
+  "Hola, quiero activar mi cuenta de vendedor en CubaPlace para publicar mis anuncios. Mi correo es: ";
 
 const INITIAL = {
   title: "",
@@ -285,15 +290,21 @@ export default function PropertyForm() {
             <Info size={20} />
           </span>
           <div>
-            <strong>Tu suscripción no está activa</strong>
+            <strong>Tu cuenta aún no está activa</strong>
             <p>
-              Puedes guardar y publicar el anuncio, pero quedará oculto al público
-              hasta que renueves tu plan.
+              Puedes guardar el anuncio como borrador. Cuando el administrador
+              confirme tu pago por Transfermóvil, podrás publicarlo y se mostrará
+              en el catálogo.
             </p>
           </div>
-          <Link to="/vender/suscripcion" className="btn btn-secondary btn-sm">
-            Ver planes
-          </Link>
+          <a
+            href={whatsappLink(SUPPORT_WHATSAPP, ACTIVATION_MESSAGE)}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-whatsapp btn-sm"
+          >
+            <MessageCircle size={15} /> Contactar al administrador
+          </a>
         </div>
       )}
 

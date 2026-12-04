@@ -28,6 +28,7 @@ class SubscriptionSerializer(serializers.ModelSerializer):
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     effective_status = serializers.CharField(read_only=True)
     has_access = serializers.BooleanField(read_only=True)
+    is_permanent = serializers.BooleanField(read_only=True)
     days_left = serializers.IntegerField(read_only=True)
     seller_email = serializers.EmailField(source="seller.email", read_only=True)
 
@@ -42,6 +43,7 @@ class SubscriptionSerializer(serializers.ModelSerializer):
             "status_display",
             "effective_status",
             "has_access",
+            "is_permanent",
             "days_left",
             "started_at",
             "current_period_start",

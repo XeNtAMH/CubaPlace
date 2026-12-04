@@ -285,7 +285,7 @@ export default function Home() {
               <Link to="/registro" className="btn btn-accent">
                 Crear cuenta de vendedor <ArrowRight size={17} />
               </Link>
-              <span className="seller-note">14 días de prueba · Sin tarjeta</span>
+              <span className="seller-note">Activa tu cuenta con el administrador</span>
             </div>
           </div>
           <div className="seller-steps">

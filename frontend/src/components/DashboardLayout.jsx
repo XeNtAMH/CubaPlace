@@ -7,8 +7,8 @@ import {
   Inbox,
   LayoutDashboard,
   LogOut,
-  MailWarning,
   Menu,
+  MessageCircle,
   MessageSquare,
   Plus,
   PlusCircle,
@@ -16,13 +16,16 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { api, getErrorMessage } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
-import { useToast } from "../context/ToastContext";
+import { whatsappLink } from "../lib/format";
 import { Logo } from "./Logo";
 import { Badge } from "./Badge";
 import { Modal } from "./Modal";
 import { NoIndex } from "./Seo";
+
+const SUPPORT_WHATSAPP = import.meta.env.VITE_SUPPORT_WHATSAPP || "5356203081";
+const ACTIVATION_MESSAGE =
+  "Hola, quiero activar mi cuenta de vendedor en CubaPlace. Mi correo es: ";
 
 function initials(name = "") {
   return name
@@ -50,12 +53,10 @@ const adminNav = [
 ];
 
 export function DashboardLayout({ admin = false }) {
-  const { user, logout, refreshUser } = useAuth();
-  const toast = useToast();
+  const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [showLogout, setShowLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [resending, setResending] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -91,19 +92,6 @@ export function DashboardLayout({ admin = false }) {
     } finally {
       setLoggingOut(false);
       setShowLogout(false);
-    }
-  };
-
-  const resendVerification = async () => {
-    setResending(true);
-    try {
-      const { data } = await api.post("/auth/resend-verification/");
-      toast.success(data.detail || "Te enviamos un nuevo enlace de verificación.");
-      await refreshUser();
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    } finally {
-      setResending(false);
     }
   };
 
@@ -206,26 +194,28 @@ export function DashboardLayout({ admin = false }) {
           )}
         </header>
         <div className="dash-content">
-          {!admin && user && !user.email_verified && (
+          {!admin && user && !user.subscription?.has_access && (
             <div className="banner banner-warning">
               <span className="banner-icon">
-                <MailWarning size={20} />
+                <MessageCircle size={20} />
               </span>
               <div>
-                <strong>Verifica tu correo electrónico</strong>
+                <strong>Activa tu cuenta para publicar</strong>
                 <p>
-                  Confirma tu dirección para poder publicar anuncios. Mientras
-                  tanto puedes crear y guardar borradores.
+                  Tu cuenta está creada, pero todavía no tiene un plan activo.
+                  Realiza el pago por Transfermóvil y contacta al administrador
+                  para activarla. Mientras tanto puedes preparar tus anuncios
+                  como borradores.
                 </p>
               </div>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={resendVerification}
-                disabled={resending}
+              <a
+                href={whatsappLink(SUPPORT_WHATSAPP, ACTIVATION_MESSAGE)}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-whatsapp btn-sm"
               >
-                {resending ? "Enviando..." : "Reenviar correo"}
-              </button>
+                <MessageCircle size={15} /> Contactar al administrador
+              </a>
             </div>
           )}
           <Outlet />

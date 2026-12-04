@@ -12,14 +12,12 @@ class UserAdmin(BaseUserAdmin):
         "full_name",
         "phone",
         "is_verified",
-        "email_verified",
         "is_active",
         "is_staff",
         "created_at",
     )
     list_filter = (
         "is_verified",
-        "email_verified",
         "is_active",
         "is_staff",
         "is_seller",
@@ -35,7 +33,6 @@ class UserAdmin(BaseUserAdmin):
                     "phone",
                     "whatsapp",
                     "is_verified",
-                    "email_verified",
                 )
             },
         ),

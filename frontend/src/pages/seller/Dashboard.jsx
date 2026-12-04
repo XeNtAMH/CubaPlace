@@ -8,7 +8,6 @@ import {
   Inbox,
   Plus,
   Sparkles,
-  TriangleAlert,
 } from "lucide-react";
 import { api, getErrorMessage } from "../../lib/api";
 import { formatCompact, formatDate, timeAgo, usePageTitle } from "../../lib/format";
@@ -56,6 +55,8 @@ export default function SellerDashboard() {
 
   const subscription = data?.subscription;
   const hasAccess = subscription?.has_access;
+  const isAdmin = user?.is_staff;
+  const isPermanent = isAdmin || subscription?.is_permanent;
   const leads = data?.leads || { total: 0, new: 0 };
   const properties = data?.properties || { total: 0, visible: 0, published: 0 };
 
@@ -71,28 +72,6 @@ export default function SellerDashboard() {
           </Link>
         }
       />
-
-      {!hasAccess && (
-        <div className="banner banner-danger">
-          <span className="banner-icon">
-            <TriangleAlert size={20} />
-          </span>
-          <div>
-            <strong>
-              {subscription
-                ? "Tu suscripción no está activa"
-                : "Aún no tienes un plan activo"}
-            </strong>
-            <p>
-              Tus anuncios están ocultos al público hasta que renueves. Los
-              compradores no podrán encontrarlos.
-            </p>
-          </div>
-          <Link to="/vender/suscripcion" className="btn btn-primary btn-sm">
-            Ver planes <ArrowRight size={15} />
-          </Link>
-        </div>
-      )}
 
       {hasAccess && subscription?.effective_status === "trialing" && (
         <div className="banner banner-info">
@@ -158,9 +137,11 @@ export default function SellerDashboard() {
           label="Plan actual"
           value={subscription?.plan_name || "Sin plan"}
           hint={
-            subscription
-              ? `${subscription.days_left} días restantes`
-              : "Activa un plan para publicar"
+            isPermanent
+              ? "Acceso permanente"
+              : subscription
+                ? `${subscription.days_left} días restantes`
+                : "Activa un plan para publicar"
           }
           tone="sand"
           to="/vender/suscripcion"
@@ -303,9 +284,11 @@ export default function SellerDashboard() {
             <div>
               <strong>Mi suscripción</strong>
               <span>
-                {subscription
-                  ? `Vence el ${formatDate(subscription.current_period_end)}`
-                  : "Activa un plan"}
+                {isPermanent
+                  ? "Acceso permanente de administrador"
+                  : subscription
+                    ? `Vence el ${formatDate(subscription.current_period_end)}`
+                    : "Activa un plan"}
               </span>
             </div>
           </Link>

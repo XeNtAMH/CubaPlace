@@ -5,8 +5,6 @@ from django.utils import timezone
 
 from .models import Plan, Subscription, add_months
 
-DEFAULT_TRIAL_DAYS = 14
-
 
 def get_default_plan() -> Plan | None:
     return (
@@ -16,25 +14,75 @@ def get_default_plan() -> Plan | None:
     )
 
 
-@transaction.atomic
-def start_trial(user, *, days: int = DEFAULT_TRIAL_DAYS, plan: Plan | None = None):
-    """Crea la suscripción de prueba de un vendedor recién registrado."""
-    plan = plan or get_default_plan()
-    if plan is None:
+def get_best_plan() -> Plan | None:
+    """Plan más completo: más anuncios, más fotos y mayor precio.
+
+    ``max_active_listings == 0`` significa "sin límite", por eso se ordena
+    manualmente en lugar de usar ``order_by`` (un 0 quedaría al final).
+    """
+    plans = list(Plan.objects.filter(is_active=True))
+    if not plans:
         return None
 
-    today = timezone.localdate()
-    subscription, _ = Subscription.objects.get_or_create(
-        seller=user,
-        defaults={
-            "plan": plan,
-            "status": Subscription.Status.TRIALING,
-            "started_at": today,
-            "current_period_start": today,
-            "current_period_end": today + timedelta(days=days),
-        },
-    )
-    return subscription
+    def score(plan: Plan):
+        listings = plan.max_active_listings or 10**6
+        return (listings, plan.max_images_per_property, plan.price)
+
+    return max(plans, key=score)
+
+
+class EffectiveSubscription:
+    """Suscripción efectiva del administrador.
+
+    No se guarda en la base de datos: el administrador siempre tiene el mejor
+    plan, con acceso total y sin fecha de vencimiento. Así no depende de una
+    fila real de ``Subscription`` que pueda quedar vencida o suspendida.
+    """
+
+    def __init__(self, user, plan: Plan):
+        self.id = None
+        self.seller = user
+        self.plan = plan
+        self.status = Subscription.Status.ACTIVE
+        self.started_at = (
+            user.date_joined.date() if user.date_joined else timezone.localdate()
+        )
+        self.current_period_start = self.started_at
+        self.current_period_end = None
+        self.auto_renew = True
+        self.notes = "Acceso permanente de administrador."
+        self.updated_at = timezone.now()
+
+    @property
+    def has_access(self) -> bool:
+        return True
+
+    @property
+    def effective_status(self) -> str:
+        return Subscription.Status.ACTIVE
+
+    @property
+    def is_permanent(self) -> bool:
+        return True
+
+    @property
+    def days_left(self) -> int:
+        return 0
+
+    def get_status_display(self) -> str:
+        return Subscription.Status.ACTIVE.label
+
+
+def get_effective_subscription(user):
+    """Suscripción real del vendedor o suscripción permanente del admin."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return None
+    if user.is_staff:
+        plan = get_best_plan()
+        if plan is None:
+            return None
+        return EffectiveSubscription(user, plan)
+    return getattr(user, "subscription", None)
 
 
 @transaction.atomic
@@ -51,24 +99,19 @@ def activate_subscription(
     mediante Transfermóvil), por lo que aquí solo se actualiza el estado y el
     periodo. No se registra ningún pago.
 
-    Si aún quedan días del periodo actual, el nuevo mes empieza al terminar el
-    periodo vigente para no perder días.
+    El periodo siempre empieza el día real de la activación. Así las fechas
+    mostradas al vendedor coinciden con el momento en que el administrador
+    confirma el pago.
     """
     today = timezone.localdate()
 
     if plan is not None:
         subscription.plan = plan
 
-    if subscription.current_period_end and subscription.current_period_end >= today:
-        period_start = subscription.current_period_end + timedelta(days=1)
-    else:
-        period_start = today
-
-    period_end = add_months(period_start, 1) - timedelta(days=1)
-
     subscription.status = Subscription.Status.ACTIVE
-    subscription.current_period_start = period_start
-    subscription.current_period_end = period_end
+    subscription.started_at = today
+    subscription.current_period_start = today
+    subscription.current_period_end = add_months(today, 1) - timedelta(days=1)
     if notes:
         subscription.notes = (
             f"{subscription.notes}\n[{today}] Activada: {notes}".strip()
@@ -77,6 +120,7 @@ def activate_subscription(
         update_fields=[
             "plan",
             "status",
+            "started_at",
             "current_period_start",
             "current_period_end",
             "notes",

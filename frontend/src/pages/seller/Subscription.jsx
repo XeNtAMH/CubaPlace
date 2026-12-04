@@ -15,6 +15,7 @@ import { DashHeader } from "../../components/DashHeader";
 import { Badge } from "../../components/Badge";
 import { PageLoading } from "../../components/Spinner";
 import { useToast } from "../../context/ToastContext";
+import { useAuth } from "../../context/AuthContext";
 
 const SUPPORT_WHATSAPP = import.meta.env.VITE_SUPPORT_WHATSAPP || "5356203081";
 const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || "pedroglzzz08@gmail.com";
@@ -33,6 +34,7 @@ const STATUS_META = {
 export default function Subscription() {
   usePageTitle("Mi suscripción");
   const toast = useToast();
+  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -67,6 +69,8 @@ export default function Subscription() {
   const supportEmail = transferDetails.contact_email || SUPPORT_EMAIL;
   const statusMeta =
     STATUS_META[subscription?.effective_status] || STATUS_META.canceled;
+  const isAdmin = user?.is_staff;
+  const isPermanent = isAdmin || subscription?.is_permanent;
 
   const requestPlan = (plan) => {
     const message = `Hola, quiero activar el plan ${plan.name} de CubaPlace (${formatMoney(
@@ -94,7 +98,7 @@ export default function Subscription() {
         }
       />
 
-      {!subscription?.has_access && (
+      {!isPermanent && !subscription?.has_access && (
         <div className="banner banner-danger">
           <span className="banner-icon">
             <TriangleAlert size={20} />
@@ -154,16 +158,22 @@ export default function Subscription() {
                 </div>
                 <div>
                   <span>Próximo vencimiento</span>
-                  <strong>{formatDate(subscription.current_period_end)}</strong>
+                  <strong>
+                    {isPermanent || !subscription.current_period_end
+                      ? "Sin vencimiento"
+                      : formatDate(subscription.current_period_end)}
+                  </strong>
                 </div>
                 <div>
                   <span>Días restantes</span>
-                  <strong>{subscription.days_left} días</strong>
+                  <strong>
+                    {isPermanent ? "Permanente" : `${subscription.days_left} días`}
+                  </strong>
                 </div>
                 <div>
                   <span>Anuncios permitidos</span>
                   <strong>
-                    {subscription.plan.max_active_listings === 0
+                    {isPermanent || subscription.plan.max_active_listings === 0
                       ? "Ilimitados"
                       : subscription.plan.max_active_listings}
                   </strong>
@@ -172,11 +182,16 @@ export default function Subscription() {
 
               <div className="plan-limits">
                 <span>
-                  <ShieldCheck size={15} /> Hasta{" "}
-                  {subscription.plan.max_images_per_property} fotos por anuncio
+                  <ShieldCheck size={15} />{" "}
+                  {isPermanent
+                    ? "Fotos ilimitadas por anuncio"
+                    : `Hasta ${subscription.plan.max_images_per_property} fotos por anuncio`}
                 </span>
                 <span>
-                  <CalendarClock size={15} /> Renovación manual cada mes
+                  <CalendarClock size={15} />{" "}
+                  {isPermanent
+                    ? "Acceso permanente de administrador"
+                    : "Renovación manual cada mes"}
                 </span>
               </div>
             </>
@@ -187,7 +202,8 @@ export default function Subscription() {
           )}
         </section>
 
-        <section className="panel payment-help">
+        {!isAdmin && (
+          <section className="panel payment-help">
           <div className="panel-head">
             <div>
               <h2>¿Cómo pago?</h2>
@@ -256,15 +272,17 @@ export default function Subscription() {
             </a>
           </div>
         </section>
+        )}
       </div>
 
-      <section className="panel">
-        <div className="panel-head">
-          <div>
-            <h2>Planes disponibles</h2>
-            <p>Precios mensuales en CUP. El administrador activa el plan que pagaste.</p>
+      {!isAdmin && (
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <h2>Planes disponibles</h2>
+              <p>Precios mensuales en CUP. El administrador activa el plan que pagaste.</p>
+            </div>
           </div>
-        </div>
 
         <div className="plan-grid">
           {plans.map((plan) => {
@@ -306,7 +324,8 @@ export default function Subscription() {
             );
           })}
         </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

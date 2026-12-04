@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 
 from .models import Plan
 from .serializers import PlanSerializer, SubscriptionSerializer
+from .services import get_effective_subscription
 
 
 class PlanListView(generics.ListAPIView):
@@ -22,7 +23,7 @@ class MySubscriptionView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        subscription = getattr(request.user, "subscription", None)
+        subscription = get_effective_subscription(request.user)
         return Response(
             {
                 "subscription": (

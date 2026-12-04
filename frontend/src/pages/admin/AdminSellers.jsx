@@ -5,6 +5,7 @@ import {
   CreditCard,
   PauseCircle,
   PlayCircle,
+  RefreshCw,
   Search,
   StickyNote,
   Users,
@@ -106,6 +107,14 @@ export default function AdminSellers() {
     setModal({ type: "notes", seller });
   };
 
+  const openChangePlan = (seller) => {
+    setForm({
+      ...EMPTY_FORM,
+      plan: String(seller.subscription?.plan?.id || plans[0]?.id || ""),
+    });
+    setModal({ type: "plan", seller });
+  };
+
   const submitModal = async (event) => {
     event.preventDefault();
     if (!modal) return;
@@ -124,6 +133,20 @@ export default function AdminSellers() {
           "seleccionado";
         toast.success(
           `Cuenta activada por 1 mes con el plan ${planName}. Sus anuncios vuelven a mostrarse.`,
+        );
+      } else if (modal.type === "plan") {
+        if (!form.plan) {
+          toast.error("Selecciona el nuevo plan.");
+          return;
+        }
+        await api.post(`/admin/sellers/${modal.seller.id}/set-plan/`, {
+          plan: Number(form.plan),
+        });
+        const planName =
+          plans.find((plan) => String(plan.id) === String(form.plan))?.name ||
+          "seleccionado";
+        toast.success(
+          `Plan cambiado a ${planName}. El periodo actual y los días restantes se mantuvieron.`,
         );
       } else if (modal.type === "notes") {
         await api.post(`/admin/sellers/${modal.seller.id}/notes/`, {
@@ -166,8 +189,14 @@ export default function AdminSellers() {
   const modalCopy = {
     activate: {
       title: "Activar suscripción",
-      description: `Selecciona el plan con el que activarás a ${modal?.seller?.display_name}. La cuenta quedará activa por 1 mes.`,
+      description: `Selecciona el plan con el que activarás a ${modal?.seller?.display_name}. La cuenta quedará activa por 1 mes desde hoy.`,
       submit: "Activar por 1 mes",
+      buttonClass: "btn-primary",
+    },
+    plan: {
+      title: "Cambiar plan",
+      description: `Cambia el plan de ${modal?.seller?.display_name} sin reiniciar el periodo actual. El vencimiento y los días restantes se conservan.`,
+      submit: "Cambiar plan",
       buttonClass: "btn-primary",
     },
     suspend: {
@@ -347,6 +376,19 @@ export default function AdminSellers() {
                           <button
                             type="button"
                             className="btn btn-ghost btn-xs"
+                            onClick={() => openChangePlan(seller)}
+                            disabled={!subscription}
+                            title={
+                              subscription
+                                ? "Cambiar plan sin reiniciar el periodo"
+                                : "Primero activa una suscripción"
+                            }
+                          >
+                            <RefreshCw size={14} /> Plan
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-xs"
                             onClick={() => openSuspend(seller)}
                           >
                             <PauseCircle size={14} /> Suspender
@@ -443,8 +485,8 @@ export default function AdminSellers() {
                 {modal.seller.subscription?.current_period_end && (
                   <p className="modal-note">
                     Vencimiento actual:{" "}
-                    {formatDate(modal.seller.subscription.current_period_end)}. La
-                    activación siempre suma 1 mes.
+                    {formatDate(modal.seller.subscription.current_period_end)}. Al
+                    activar de nuevo, el periodo comenzará hoy y durará 1 mes.
                   </p>
                 )}
 
@@ -452,6 +494,53 @@ export default function AdminSellers() {
                   La suscripción se asigna automáticamente durante 1 mes. El cobro
                   se coordina fuera de la plataforma; aquí no se registra ningún
                   pago.
+                </p>
+              </>
+            ) : modal.type === "plan" ? (
+              <>
+                <div className="modal-seller">
+                  <RefreshCw size={20} />
+                  <div>
+                    <strong>{modal.seller.display_name}</strong>
+                    <span>
+                      Plan actual:{" "}
+                      {modal.seller.subscription?.plan?.name || "Sin plan"} ·{" "}
+                      {modal.seller.email}
+                    </span>
+                  </div>
+                </div>
+
+                <label className="field">
+                  <span>Nuevo plan</span>
+                  <select
+                    required
+                    value={form.plan}
+                    onChange={(event) =>
+                      setForm({ ...form, plan: event.target.value })
+                    }
+                  >
+                    <option value="">Selecciona un plan</option>
+                    {plans.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name} — {formatMoney(plan.price, plan.currency)}
+                        /mes
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {modal.seller.subscription?.current_period_end && (
+                  <p className="modal-note">
+                    Vencimiento actual:{" "}
+                    {formatDate(modal.seller.subscription.current_period_end)}.
+                    Al cambiar de plan se conservan esta fecha y los días
+                    restantes.
+                  </p>
+                )}
+
+                <p className="modal-note">
+                  Usa esta opción si te equivocaste al elegir el plan. No reinicia
+                  el contador del mes ni cobra un nuevo periodo.
                 </p>
               </>
             ) : modal.type === "notes" ? (

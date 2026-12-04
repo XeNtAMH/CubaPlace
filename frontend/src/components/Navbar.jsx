@@ -137,7 +137,7 @@ export function Navbar() {
                 Iniciar sesión
               </Link>
               <Link to="/registro" className="btn btn-primary btn-sm">
-                Publicar gratis
+                Crear cuenta
               </Link>
             </>
           )}

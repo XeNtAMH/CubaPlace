@@ -27,20 +27,8 @@ services:
         value: "https://cubaplace.pedroglzzz08.workers.dev,https://cubaplace-api.onrender.com"
       - key: DATABASE_URL
         sync: false
-      - key: EMAIL_HOST
-        value: "smtp-relay.brevo.com"
-      - key: EMAIL_PORT
-        value: "587"
-      - key: EMAIL_USE_TLS
-        value: "True"
-      - key: EMAIL_HOST_USER
-        sync: false
-      - key: EMAIL_HOST_PASSWORD
-        sync: false
-      - key: DEFAULT_FROM_EMAIL
-        value: "CubaPlace <pedroglzzz08@gmail.com>"
       - key: BILLING_CARD_NUMBER
-        sync: false
+        value: "9204129979085901"
       - key: BILLING_CARD_HOLDER
         sync: false
       - key: BILLING_CONTACT_PHONE

@@ -8,6 +8,7 @@ class AuditLog(models.Model):
     class Action(models.TextChoices):
         SUSPEND_SELLER = "suspend_seller", "Suspender vendedor"
         ACTIVATE_SELLER = "activate_seller", "Activar vendedor"
+        CHANGE_PLAN = "change_plan", "Cambiar plan del vendedor"
         HIDE_PROPERTY = "hide_property", "Ocultar anuncio"
         SHOW_PROPERTY = "show_property", "Mostrar anuncio"
         VERIFY_SELLER = "verify_seller", "Verificar vendedor"

@@ -90,6 +90,11 @@ class Subscription(models.Model):
         return self.status
 
     @property
+    def is_permanent(self) -> bool:
+        """Una suscripción sin fecha de corte es permanente (solo el admin)."""
+        return self.current_period_end is None
+
+    @property
     def days_left(self) -> int:
         if not self.current_period_end:
             return 0

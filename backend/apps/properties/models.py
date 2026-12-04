@@ -32,8 +32,23 @@ class PropertyQuerySet(models.QuerySet):
         La visibilidad no se "guarda" en cada anuncio: se deriva del estado de
         la suscripción. Así, suspender o reactivar una cuenta es instantáneo y
         no hay riesgo de dejar anuncios desincronizados.
+
+        El personal del SaaS (administrador) siempre tiene acceso total, por lo
+        que sus anuncios no dependen de una suscripción real.
         """
         today = timezone.localdate()
+        active_access = Q(owner__is_staff=True) | (
+            Q(
+                owner__subscription__status__in=[
+                    Subscription.Status.TRIALING,
+                    Subscription.Status.ACTIVE,
+                ]
+            )
+            & (
+                Q(owner__subscription__current_period_end__gte=today)
+                | Q(owner__subscription__current_period_end__isnull=True)
+            )
+        )
         return (
             self.alive()
             .filter(
@@ -41,16 +56,7 @@ class PropertyQuerySet(models.QuerySet):
                 admin_hidden=False,
                 owner__is_active=True,
             )
-            .filter(
-                owner__subscription__status__in=[
-                    Subscription.Status.TRIALING,
-                    Subscription.Status.ACTIVE,
-                ]
-            )
-            .filter(
-                Q(owner__subscription__current_period_end__gte=today)
-                | Q(owner__subscription__current_period_end__isnull=True)
-            )
+            .filter(active_access)
         )
 
 
@@ -168,6 +174,8 @@ class Property(models.Model):
             return self.status
         if not self.owner.is_active:
             return "hidden_account"
+        if self.owner.is_staff:
+            return "public"
         subscription = getattr(self.owner, "subscription", None)
         if subscription is None or not subscription.has_access:
             return "hidden_subscription"

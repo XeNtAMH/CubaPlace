@@ -271,17 +271,52 @@ class AdminSellerViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, methods=["post"], url_path="set-plan")
     def set_plan(self, request, pk=None):
         seller = self.get_object()
-        subscription = self._get_subscription(seller)
+        subscription = getattr(seller, "subscription", None)
         plan_id = request.data.get("plan")
         plan = Plan.objects.filter(pk=plan_id, is_active=True).first()
-        if not subscription or not plan:
+        if not subscription:
             return Response(
-                {"detail": "Plan o suscripción inválida."},
+                {
+                    "detail": (
+                        "El vendedor no tiene una suscripción. Usa «Activar» "
+                        "para asignarle un plan y comenzar el periodo."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if not plan:
+            return Response(
+                {"detail": "Selecciona un plan válido."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        previous_plan = subscription.plan
         subscription.plan = plan
+        # Solo cambia el plan: se conservan las fechas y los días restantes.
         subscription.save(update_fields=["plan", "updated_at"])
-        return Response(self.get_serializer(seller).data)
+        log_action(
+            actor=request.user,
+            action=AuditLog.Action.CHANGE_PLAN,
+            target=seller,
+            metadata={
+                "change": "plan",
+                "previous_plan": previous_plan.slug,
+                "plan": plan.slug,
+                "plan_name": plan.name,
+                "current_period_end": (
+                    subscription.current_period_end.isoformat()
+                    if subscription.current_period_end
+                    else None
+                ),
+            },
+            ip_address=request.META.get("REMOTE_ADDR"),
+        )
+        return Response(
+            {
+                "seller": self.get_serializer(seller).data,
+                "subscription": SubscriptionSerializer(subscription).data,
+            }
+        )
 
 
 class AdminPlanViewSet(viewsets.ModelViewSet):

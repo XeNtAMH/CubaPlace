@@ -67,7 +67,7 @@ Edita `frontend/.env.android`:
 VITE_API_URL=https://cubaplace-api.onrender.com/api
 VITE_SUPPORT_WHATSAPP=5356203081
 VITE_SUPPORT_EMAIL=pedroglzzz08@gmail.com
-VITE_BILLING_CARD_NUMBER=
+VITE_BILLING_CARD_NUMBER=9204129979085901
 VITE_BILLING_CARD_HOLDER=
 ```
 
@@ -277,7 +277,7 @@ En **Contenido de la app** declara:
 1. Sube el `.aab` a **Pruebas internas**.
 2. Instala la app desde el enlace de prueba.
 3. Verifica:
-   - registro y verificación por correo;
+   - registro y aviso de activación pendiente;
    - inicio de sesión;
    - catálogo y detalle de inmueble;
    - contacto por WhatsApp;
@@ -367,7 +367,7 @@ mejorar el comportamiento emitiendo un evento antes de salir.
 
 ## 10. Qué falta opcionalmente
 
-- **App Links** para que los enlaces de verificación abran la app directamente:
+- **App Links** para abrir enlaces internos de la app directamente:
   requiere `assetlinks.json` en el dominio y configuración de intent filters.
 - **Notificaciones push** para nuevos contactos: requiere Firebase.
 - **Cámara nativa** para subir fotos: se puede añadir `@capacitor/camera`.

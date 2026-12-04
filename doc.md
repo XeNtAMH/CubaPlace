@@ -253,7 +253,6 @@ Usuario personalizado con email como identificador. No existe `username`.
 | `whatsapp` | CharField(30) | Opcional |
 | `is_seller` | Boolean | `True` por defecto |
 | `is_verified` | Boolean | Insignia “Verificado” otorgada por el admin |
-| `email_verified` | Boolean | Correo confirmado por el usuario |
 | `admin_notes` | Text | Notas internas del administrador sobre el vendedor |
 | `is_active` | Boolean | Desactivar cuenta |
 | `is_staff` | Boolean | Acceso al panel admin |
@@ -463,17 +462,16 @@ Esto evita depender de un cron para ocultar anuncios. El cron `sync_expired_subs
 
 Los planes se siembran con una migración de datos (`billing/0002_seed_plans.py`) y se actualizaron a CUP en `billing/0003_alter_plan_currency_delete_payment.py`. Se pueden editar desde Django Admin o desde `POST/PATCH /api/admin/plans/`. El cobro es siempre mensual: `billing_period_months = 1`.
 
-### 6.2. Prueba gratuita
+### 6.2. Cuenta nueva sin plan
 
 Al registrarse:
 
-- Se crea el usuario.
-- Se crea una `Subscription` con estado `trialing`.
-- Plan inicial: el primero activo por `sort_order` (Básico).
-- Duración: 14 días.
-- `current_period_end = hoy + 14 días`.
+- Se crea el usuario, pero **no** se crea ninguna `Subscription` ni prueba gratuita.
+- El vendedor entra a su panel, ve el catálogo y puede preparar anuncios como borradores.
+- No puede publicar hasta que el administrador confirme el pago y active un plan.
+- El panel muestra un aviso con enlace directo al WhatsApp del administrador.
 
-El vendedor puede publicar de inmediato. Al vencer la prueba, los anuncios se ocultan automáticamente por fecha.
+Cuando el administrador activa la cuenta, se crea o actualiza la suscripción con el plan elegido y el periodo real de 1 mes.
 
 ### 6.3. Activación y cobro externo
 
@@ -487,14 +485,14 @@ Flujo operativo:
 6. El backend llama a `activate_subscription()` y deja la suscripción `active` por **1 mes**.
 7. Los anuncios se vuelven públicos al instante, sin tocar cada anuncio.
 
-Regla de extensión:
+Regla del periodo:
 
-- Si el periodo actual aún no venció, el nuevo mes empieza **el día siguiente** al vencimiento actual. Así un pago anticipado no pierde días.
-- Si ya venció, el nuevo periodo empieza hoy.
-- `period_end = add_months(period_start, 1) - 1 día`.
+- La activación siempre empieza **el día real en que el administrador confirma el pago**.
+- `period_end = add_months(today, 1) - 1 día`.
 - No se crea ningún registro de pago.
+- Si el administrador se equivocó de plan, puede usar **Cambiar plan** sin reiniciar el periodo.
 
-Ejemplo: activación de 1 mes con periodo actual hasta 27 de diciembre → nuevo periodo del 28 de diciembre al 27 de enero.
+Ejemplo: activación el 4 de diciembre de 2026 → periodo del 4 de diciembre de 2026 al 3 de enero de 2027.
 
 La UI del vendedor obtiene los datos de cobro desde `GET /api/my/subscription/` (`transfer_details`), que lee `BILLING_CARD_NUMBER`, `BILLING_CARD_HOLDER`, `BILLING_CONTACT_PHONE` y `BILLING_CONTACT_EMAIL`. Si no están configurados, muestra textos de respaldo.
 
@@ -514,9 +512,18 @@ La UI del vendedor obtiene los datos de cobro desde `GET /api/my/subscription/` 
 
 - El administrador elige el plan con el que se activará la cuenta.
 - Cambia el estado a `active`.
-- Extiende el periodo exactamente 1 mes.
+- El periodo empieza hoy y dura exactamente 1 mes.
 - No registra ningún pago.
 - Los anuncios vuelven a mostrarse.
+
+### 6.5.1. Cambio de plan sin reiniciar el periodo
+
+`POST /api/admin/sellers/{id}/set-plan/` con `{ "plan": <id> }`:
+
+- Solo cambia el plan de una suscripción existente.
+- Conserva `started_at`, `current_period_start`, `current_period_end` y los días restantes.
+- Sirve para corregir un plan elegido por error sin cobrar ni reiniciar el mes.
+- Si el vendedor no tiene suscripción, primero debe usarse **Activar**.
 
 ### 6.6. Vencimiento
 
@@ -532,7 +539,7 @@ La app solo muestra los datos para transferir. La conciliación (quién pagó, c
 Configuración recomendada en `.env`:
 
 ```env
-BILLING_CARD_NUMBER=0000 0000 0000 0000
+BILLING_CARD_NUMBER=9204129979085901
 BILLING_CARD_HOLDER=Nombre del titular
 BILLING_CONTACT_PHONE=+53 56203081
 BILLING_CONTACT_EMAIL=pedroglzzz08@gmail.com
@@ -565,17 +572,15 @@ Health check: `http://127.0.0.1:8000/api/health/`
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/auth/register/` | Público | Crea vendedor, inicia trial, envía verificación y devuelve tokens |
+| POST | `/auth/register/` | Público | Crea vendedor sin plan ni suscripción y devuelve tokens |
 | POST | `/auth/login/` | Público | Devuelve `access`, `refresh` y `user` |
 | POST | `/auth/refresh/` | Público | Renueva access token (rotación + blacklist) |
 | POST | `/auth/logout/` | Autenticado | Blacklist del refresh token |
 | GET | `/auth/me/` | Autenticado | Perfil + resumen de suscripción |
 | PATCH | `/auth/me/` | Autenticado | Actualiza `full_name`, `phone`, `whatsapp` |
 | POST | `/auth/change-password/` | Autenticado | Cambia contraseña |
-| POST | `/auth/verify-email/` | Público | Confirma el correo con `uid` y `token` |
-| POST | `/auth/resend-verification/` | Autenticado | Reenvía el enlace de verificación |
-| POST | `/auth/password-reset/` | Público | Solicita enlace de recuperación (respuesta genérica) |
-| POST | `/auth/password-reset/confirm/` | Público | Cambia la contraseña con `uid`, `token` y `password` |
+
+El restablecimiento de contraseña no tiene endpoint automático: el vendedor debe contactar al administrador por WhatsApp o correo.
 
 Cabecera:
 
@@ -596,12 +601,12 @@ Respuesta de login:
     "display_name": "María Fernández",
     "is_staff": false,
     "is_verified": true,
-    "email_verified": true,
     "subscription": {
       "plan_name": "Profesional",
       "status": "active",
       "effective_status": "active",
       "has_access": true,
+      "is_permanent": false,
       "days_left": 56,
       "current_period_end": "2027-01-27"
     }
@@ -778,9 +783,7 @@ El frontend usa `getErrorMessage()` para mostrar un mensaje legible.
 | `/propiedades/:slug` | Ficha del inmueble | Público |
 | `/login` | Inicio de sesión | Público |
 | `/registro` | Registro de vendedor | Público |
-| `/recuperar-contrasena` | Solicitar enlace de recuperación | Público |
-| `/restablecer-contrasena` | Crear nueva contraseña con `uid` y `token` | Público |
-| `/verificar-correo` | Confirmar correo con `uid` y `token` | Público |
+| `/recuperar-contrasena` | Contactar al administrador para restablecer la contraseña | Público |
 | `/vender` | Dashboard del vendedor | Autenticado |
 | `/vender/propiedades` | Mis anuncios | Autenticado |
 | `/vender/propiedades/nueva` | Crear anuncio | Autenticado |
@@ -801,7 +804,7 @@ El frontend usa `getErrorMessage()` para mostrar un mensaje legible.
 - `ProtectedRoute`: redirige a `/login` si no hay sesión.
 - `AdminRoute`: exige `user.is_staff`.
 - El cierre de sesión pide confirmación en un `Modal` tanto en `Navbar` como en `DashboardLayout`.
-- Si `email_verified` es `false`, `DashboardLayout` muestra un aviso con botón para reenviar el correo.
+- Si el vendedor no tiene una suscripción activa, `DashboardLayout` muestra un aviso con un enlace directo al WhatsApp del administrador para activar la cuenta.
 
 ### 8.3. Cliente HTTP
 
@@ -876,11 +879,12 @@ Es la pantalla más compleja. Incluye:
 | --- | --- |
 | Contraseñas | Argon2 + validadores de Django (mínimo 10, común, numérica, similitud) |
 | Auth | JWT con access de 60 min y refresh de 14 días |
-| Refresh | Rotación + blacklist; cambiar/restablecer contraseña invalida todos los refresh |
+| Refresh | Rotación + blacklist; cambiar contraseña invalida todos los refresh |
 | Permisos | `IsAuthenticated` por defecto; `IsAdminUser` en admin |
 | Propiedad de datos | Querysets filtrados por `owner`/`seller` |
 | Registro/login | Throttle `auth`: 20/min |
-| Correo | Verificación por enlace con token y recuperación de contraseña con token de un uso |
+| Activación | Manual por el administrador tras confirmar el pago; sin verificación por correo |
+| Contraseñas | El restablecimiento se coordina con el administrador por WhatsApp o correo |
 | Contacto | Throttle `contact`: 8/hora + honeypot + mínimo de mensaje |
 | Anónimos | Throttle `anon`: 120/min |
 | Usuarios | Throttle `user`: 600/min |
@@ -1067,7 +1071,7 @@ Abrir <http://127.0.0.1:5173/>.
 - Borra y recrea los vendedores demo.
 - Crea admin si no existe.
 - Crea 4 vendedores con estados: activo, vencido, suspendido, activo.
-- Marca a los vendedores demo con `email_verified=True` para que puedan publicar.
+- Marca a los vendedores demo como verificados con `is_verified=True` para la insignia pública.
 - Crea 14 anuncios con portadas y galerías generadas localmente.
 - Crea leads de ejemplo.
 - No crea pagos: el cobro es externo.
@@ -1204,8 +1208,7 @@ Pasos:
 3. Render detecta `render.yaml` y crea el servicio `cubaplace-api` con `rootDir: backend`.
 4. Rellena las variables marcadas `sync: false`:
    - `DATABASE_URL` (Supabase Postgres, con `sslmode=require`).
-   - `EMAIL_HOST_USER` y `EMAIL_HOST_PASSWORD` (Brevo SMTP).
-   - `BILLING_CARD_NUMBER` y `BILLING_CARD_HOLDER` (el teléfono y el correo de contacto ya vienen en `render.yaml`).
+   - `BILLING_CARD_HOLDER` (el número `9204129979085901`, el teléfono y el correo de contacto ya vienen en `render.yaml`).
    - `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_ACCESS_KEY`, `SUPABASE_S3_SECRET_KEY`.
    - Opcional: `SUPABASE_STORAGE_BUCKET` y `SUPABASE_PUBLIC_DOMAIN`.
 5. Ajusta `DJANGO_ALLOWED_HOSTS`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS` y `CSRF_TRUSTED_ORIGINS` a tus dominios reales. `RENDER_EXTERNAL_HOSTNAME` se añade solo.
@@ -1284,14 +1287,12 @@ También se puede llamar `sync_expired_subscriptions()` desde una tarea de Celer
 - [ ] Migraciones aplicadas.
 - [ ] Superusuario creado.
 - [ ] Storage configurado y probado.
-- [ ] Brevo SMTP configurado y correo de prueba recibido.
-- [ ] `FRONTEND_URL` apunta al dominio real (enlaces de verificación/reset).
+- [ ] `FRONTEND_URL` apunta al dominio real.
 - [ ] `BILLING_CARD_NUMBER` y datos de contacto de cobro configurados.
 - [ ] Estáticos servidos con WhiteNoise (`collectstatic` en build).
 - [ ] HTTPS y HSTS.
 - [ ] Backups automáticos.
 - [ ] Monitoreo y alertas.
-- [ ] Email transaccional configurado.
 - [ ] Cron de vencimientos.
 - [ ] `seed_demo` no ejecutado.
 - [ ] Logs sin datos sensibles.
@@ -1443,7 +1444,7 @@ tiene una variable `CORS_ALLOWED_ORIGINS` manual, deben aparecer también allí.
   - Admin: resumen, vendedores, activación de 1 mes con plan elegido, notas internas, moderación hide/show/feature y contactos globales.
   - Cierre de sesión pide confirmación en navbar y panel.
   - Ficha muestra “Contáctame directo aquí 👇” debajo de “Enviar mensaje”.
-  - Páginas de verificación de correo y recuperación de contraseña.
+  - Página de contacto para recuperar la contraseña y aviso de activación pendiente.
 - Datos demo restaurados después de las pruebas: 7 anuncios públicos.
 
 ### 16.3. Brechas de testing
@@ -1522,8 +1523,8 @@ tiene una variable `CORS_ALLOWED_ORIGINS` manual, deben aparecer también allí.
 - **Slug:** si se cambia el título, el slug no se regenera. Es bueno para SEO, pero puede quedar desactualizado.
 - **Imágenes:** el re-encode WebP elimina metadatos; si se necesita EXIF para geolocalización, guardar aparte.
 - **Portada:** `set_cover` copia el nombre del archivo; no duplica el archivo. Si se borra la imagen de galería, la portada puede quedar apuntando a un archivo eliminado. Conviene validar y evitar borrar la imagen usada como portada.
-- **Suscripción sin plan:** el registro depende de que exista al menos un plan activo. Si no hay planes, `start_trial` devuelve `None` y el usuario queda sin suscripción.
-- **Admin sellers sin suscripción:** `_get_subscription` crea una suscripción vencida con el plan por defecto. Útil, pero conviene avisar en la UI.
+- **Suscripción sin plan:** un vendedor recién registrado no tiene suscripción hasta que el administrador confirma el pago. Debe usarse **Activar** antes de **Cambiar plan**.
+- **Admin sin suscripción real:** el administrador usa una suscripción efectiva permanente (`EffectiveSubscription`) con el mejor plan, sin fila en la base de datos.
 - **Cobro externo:** la app no guarda pagos; si se pierde el comprobante o la conciliación manual, no hay rastro en la base. Mantener un registro externo disciplinado.
 - **Precios:** los planes están en CUP; los anuncios pueden publicarse en USD/EUR/CUP/MLC. No hay conversión automática.
 - **CORS:** en producción hay que restringir a los dominios reales; no usar `*`.
@@ -1545,7 +1546,7 @@ tiene una variable `CORS_ALLOWED_ORIGINS` manual, deben aparecer también allí.
 - Leads.
 - Panel de vendedor.
 - Panel de administración.
-- Verificación de correo (Brevo SMTP) y recuperación de contraseña.
+- Activación manual por el administrador y recuperación de contraseña por contacto directo.
 - Cobro externo por Transfermóvil a tarjeta BPA.
 - Notas internas por vendedor.
 - Datos demo.
@@ -1610,15 +1611,8 @@ tiene una variable `CORS_ALLOWED_ORIGINS` manual, deben aparecer también allí.
 | `CSRF_TRUSTED_ORIGINS` | Sí (prod) | `https://cubaplace.app` | Orígenes CSRF |
 | `JWT_ACCESS_MINUTES` | No | `60` | Vida del access token |
 | `JWT_REFRESH_DAYS` | No | `14` | Vida del refresh token |
-| `EMAIL_HOST` | No | `smtp-relay.brevo.com` | Servidor SMTP de Brevo; si está vacío se imprime en consola |
-| `EMAIL_PORT` | No | `587` | Puerto SMTP |
-| `EMAIL_USE_TLS` | No | `True` | TLS |
-| `EMAIL_USE_SSL` | No | `False` | SSL |
-| `EMAIL_HOST_USER` | No | `...` | Usuario SMTP de Brevo |
-| `EMAIL_HOST_PASSWORD` | No | `...` | Clave SMTP de Brevo |
-| `DEFAULT_FROM_EMAIL` | No | `CubaPlace <...>` | Remitente |
-| `FRONTEND_URL` | No | `https://cubaplace.app` | Base de los enlaces de verificación y reset |
-| `BILLING_CARD_NUMBER` | No | `0000 0000 0000 0000` | Tarjeta BPA mostrada al vendedor |
+| `FRONTEND_URL` | No | `https://cubaplace.app` | Base de sitemap y robots.txt |
+| `BILLING_CARD_NUMBER` | No | `9204129979085901` | Tarjeta BPA mostrada al vendedor |
 | `BILLING_CARD_HOLDER` | No | `Nombre del titular` | Titular de la tarjeta |
 | `BILLING_CONTACT_PHONE` | No | `+53 56203081` | WhatsApp de soporte |
 | `BILLING_CONTACT_EMAIL` | No | `pedroglzzz08@gmail.com` | Correo de soporte |
@@ -1637,7 +1631,7 @@ tiene una variable `CORS_ALLOWED_ORIGINS` manual, deben aparecer también allí.
 | `VITE_API_URL` | Sí | `https://api.cubaplace.app/api` | URL base de la API |
 | `VITE_SUPPORT_WHATSAPP` | No | `5356203081` | WhatsApp de soporte (respaldo) |
 | `VITE_SUPPORT_EMAIL` | No | `pedroglzzz08@gmail.com` | Correo de soporte (respaldo) |
-| `VITE_BILLING_CARD_NUMBER` | No | `0000 0000 0000 0000` | Tarjeta BPA de respaldo si la API no la envía |
+| `VITE_BILLING_CARD_NUMBER` | No | `9204129979085901` | Tarjeta BPA de respaldo si la API no la envía |
 | `VITE_BILLING_CARD_HOLDER` | No | `Nombre del titular` | Titular de respaldo |
 
 ---
@@ -1722,7 +1716,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/auth/login/ -Conte
 | Visibilidad derivada | Campo `is_visible` | Consistencia instantánea, menos mantenimiento |
 | Compradores anónimos | Registro obligatorio | Menos fricción, más contactos |
 | Cobro externo por Transfermóvil | Pasarela integrada | El pago se coordina por fuera; la app solo muestra la tarjeta BPA y activa el plan |
-| Verificación de correo con Brevo | Supabase Auth | Mantiene Django como única capa de auth y permite publicar solo con correo confirmado |
+| Activación manual por el administrador | Verificación por correo | El pago se confirma por Transfermóvil; el admin controla cuándo se activa la cuenta |
 | SQLite local | Postgres local | Cero configuración para desarrollar |
 | Supabase Storage | Disco local en prod | Archivos persistentes y CDN |
 | React SPA | SSR desde el día 1 | Más rápido de construir; SEO se puede mejorar después |

@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from apps.billing.services import start_trial
+from apps.billing.services import get_effective_subscription
 
 User = get_user_model()
 
@@ -14,6 +14,7 @@ class SubscriptionSummarySerializer(serializers.Serializer):
     status = serializers.CharField(read_only=True)
     effective_status = serializers.CharField(read_only=True)
     has_access = serializers.BooleanField(read_only=True)
+    is_permanent = serializers.BooleanField(read_only=True)
     days_left = serializers.IntegerField(read_only=True)
     current_period_end = serializers.DateField(read_only=True)
 
@@ -33,7 +34,6 @@ class UserSerializer(serializers.ModelSerializer):
             "whatsapp",
             "is_staff",
             "is_verified",
-            "email_verified",
             "created_at",
             "subscription",
         )
@@ -42,13 +42,12 @@ class UserSerializer(serializers.ModelSerializer):
             "email",
             "is_staff",
             "is_verified",
-            "email_verified",
             "created_at",
             "subscription",
         )
 
     def get_subscription(self, obj):
-        subscription = getattr(obj, "subscription", None)
+        subscription = get_effective_subscription(obj)
         if not subscription:
             return None
         return {
@@ -56,6 +55,7 @@ class UserSerializer(serializers.ModelSerializer):
             "status": subscription.status,
             "effective_status": subscription.effective_status,
             "has_access": subscription.has_access,
+            "is_permanent": subscription.is_permanent,
             "days_left": subscription.days_left,
             "current_period_end": subscription.current_period_end,
         }
@@ -95,7 +95,8 @@ class RegisterSerializer(serializers.Serializer):
             phone=validated_data.get("phone", "").strip(),
             whatsapp=validated_data.get("whatsapp", "").strip(),
         )
-        start_trial(user)
+        # Sin plan ni suscripción: el administrador activa la cuenta cuando
+        # confirma el pago por Transfermóvil.
         return user
 
 
@@ -126,27 +127,6 @@ class ChangePasswordSerializer(serializers.Serializer):
     def validate_new_password(self, value):
         try:
             validate_password(value, self.context["request"].user)
-        except DjangoValidationError as exc:
-            raise serializers.ValidationError(list(exc.messages)) from exc
-        return value
-
-
-class PasswordResetRequestSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-
-    def validate_email(self, value):
-        return value.strip().lower()
-
-
-class PasswordResetConfirmSerializer(serializers.Serializer):
-    uid = serializers.CharField()
-    token = serializers.CharField()
-    password = serializers.CharField(write_only=True, min_length=10)
-
-    def validate_password(self, value):
-        user = self.context.get("user")
-        try:
-            validate_password(value, user)
         except DjangoValidationError as exc:
             raise serializers.ValidationError(list(exc.messages)) from exc
         return value

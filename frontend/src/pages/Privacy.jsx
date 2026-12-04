@@ -117,7 +117,7 @@ export default function Privacy() {
           <p>
             Aplicamos medidas técnicas y organizativas para proteger la
             información, incluyendo cifrado en tránsito, contraseñas con hash,
-            control de acceso y verificación de correo. Ningún sistema es
+            control de acceso y activación manual de cuentas. Ningún sistema es
             completamente infalible, pero trabajamos para reducir riesgos.
           </p>
 

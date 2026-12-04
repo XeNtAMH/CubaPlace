@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { getErrorMessage } from "../lib/api";
-import { usePageTitle } from "../lib/format";
+import { usePageTitle, whatsappLink } from "../lib/format";
 import { NoIndex } from "../components/Seo";
+
+const SUPPORT_WHATSAPP = import.meta.env.VITE_SUPPORT_WHATSAPP || "5356203081";
+const ACTIVATION_MESSAGE =
+  "Hola, acabo de crear mi cuenta de vendedor en CubaPlace y quiero activarla. Mi correo es: ";
 
 export default function Register() {
   usePageTitle("Crear cuenta de vendedor");
@@ -48,7 +52,7 @@ export default function Register() {
         password: form.password,
       });
       toast.success(
-        "Cuenta creada. Revisa tu correo para verificar tu cuenta y poder publicar.",
+        "Cuenta creada. Contacta al administrador por WhatsApp para activar tu cuenta y poder publicar.",
       );
       navigate("/vender", { replace: true });
     } catch (err) {
@@ -64,28 +68,27 @@ export default function Register() {
       <div className="container auth-grid">
         <aside className="auth-aside auth-aside-seller">
           <span className="eyebrow eyebrow-light">
-            <Sparkles size={15} /> 14 días gratis
+            <CheckCircle2 size={15} /> Cuenta de vendedor
           </span>
-          <h1>Publica tu primer inmueble hoy mismo.</h1>
+          <h1>Prepara tus anuncios y activa tu cuenta.</h1>
           <p>
-            Crea tu cuenta de vendedor, sube fotos y empieza a recibir contactos.
-            Sin tarjeta de crédito para comenzar.
+            Crea tu cuenta, guarda tus inmuebles como borradores y activa tu plan
+            cuando el administrador confirme tu pago por Transfermóvil.
           </p>
           <ul className="auth-benefits">
             <li>
-              <CheckCircle2 size={18} /> 3 anuncios durante la prueba
+              <CheckCircle2 size={18} /> Prepara anuncios desde el primer día
             </li>
             <li>
-              <CheckCircle2 size={18} /> Galería de hasta 8 fotos
+              <CheckCircle2 size={18} /> Paga por Transfermóvil a la tarjeta BPA
             </li>
             <li>
-              <CheckCircle2 size={18} /> Contacto directo por WhatsApp
+              <CheckCircle2 size={18} /> El administrador activa tu cuenta
             </li>
           </ul>
           <div className="auth-quote">
             <p>
-              “Publicar fue muy rápido. En dos días recibí tres contactos
-              interesados en la casa.”
+              “Publiqué mi casa y en dos días recibí tres contactos interesados.”
             </p>
             <span>María F. · Vendedora en La Habana</span>
           </div>
@@ -189,6 +192,22 @@ export default function Register() {
               privacidad de CubaPlace. Podrás cancelar cuando quieras.
             </p>
           </form>
+
+          <div className="alert alert-info">
+            <MessageCircle size={17} />
+            <span>
+              Después de registrarte, contacta al administrador para activar tu
+              cuenta.{" "}
+              <a
+                href={whatsappLink(SUPPORT_WHATSAPP, ACTIVATION_MESSAGE)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Escribir por WhatsApp
+              </a>
+              .
+            </span>
+          </div>
 
           <p className="auth-switch">
             ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>

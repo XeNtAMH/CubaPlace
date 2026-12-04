@@ -104,7 +104,9 @@ export default function Login() {
             </label>
 
             <p className="auth-forgot">
-              <Link to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
+              <Link to="/recuperar-contrasena">
+                ¿Olvidaste tu contraseña? Contacta al administrador
+              </Link>
             </p>
 
             {error && <div className="alert alert-error">{error}</div>}
@@ -116,7 +118,7 @@ export default function Login() {
           </form>
 
           <p className="auth-switch">
-            ¿No tienes cuenta? <Link to="/registro">Regístrate gratis</Link>
+            ¿No tienes cuenta? <Link to="/registro">Crea tu cuenta</Link>
           </p>
         </div>
       </div>
