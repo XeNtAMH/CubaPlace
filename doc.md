@@ -1205,7 +1205,7 @@ Pasos:
 4. Rellena las variables marcadas `sync: false`:
    - `DATABASE_URL` (Supabase Postgres, con `sslmode=require`).
    - `EMAIL_HOST_USER` y `EMAIL_HOST_PASSWORD` (Brevo SMTP).
-   - `BILLING_CARD_NUMBER`, `BILLING_CARD_HOLDER`, `BILLING_CONTACT_PHONE`.
+   - `BILLING_CARD_NUMBER` y `BILLING_CARD_HOLDER` (el teléfono y el correo de contacto ya vienen en `render.yaml`).
    - `SUPABASE_S3_ENDPOINT`, `SUPABASE_S3_ACCESS_KEY`, `SUPABASE_S3_SECRET_KEY`.
    - Opcional: `SUPABASE_STORAGE_BUCKET` y `SUPABASE_PUBLIC_DOMAIN`.
 5. Ajusta `DJANGO_ALLOWED_HOSTS`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS` y `CSRF_TRUSTED_ORIGINS` a tus dominios reales. `RENDER_EXTERNAL_HOSTNAME` se añade solo.
