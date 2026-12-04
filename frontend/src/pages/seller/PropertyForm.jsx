@@ -49,9 +49,6 @@ const INITIAL = {
   neighborhood: "",
   city: "",
   province: "La Habana",
-  country: "Cuba",
-  latitude: "",
-  longitude: "",
   amenities: [],
   contact_name: "",
   contact_phone: "",
@@ -112,9 +109,6 @@ export default function PropertyForm() {
       neighborhood: data.neighborhood || "",
       city: data.city || "",
       province: data.province || "La Habana",
-      country: data.country || "Cuba",
-      latitude: data.latitude || "",
-      longitude: data.longitude || "",
       amenities: data.amenities || [],
       contact_name: data.contact_name || "",
       contact_phone: data.contact_phone || "",
@@ -187,6 +181,10 @@ export default function PropertyForm() {
     Object.entries(form).forEach(([key, value]) => {
       if (key === "amenities") {
         payload.append("amenities", JSON.stringify(value));
+        return;
+      }
+      if (key === "bathrooms") {
+        payload.append("bathrooms", String(Math.max(0, parseInt(value, 10) || 0)));
         return;
       }
       if (value === "" || value === null || value === undefined) return;
@@ -415,7 +413,7 @@ export default function PropertyForm() {
               <input
                 type="number"
                 min="0"
-                step="0.5"
+                step="1"
                 value={form.bathrooms}
                 onChange={update("bathrooms")}
               />
@@ -503,34 +501,6 @@ export default function PropertyForm() {
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="field">
-              <span>País</span>
-              <input
-                type="text"
-                value={form.country}
-                onChange={update("country")}
-              />
-            </label>
-            <label className="field">
-              <span>Latitud</span>
-              <input
-                type="number"
-                step="0.000001"
-                placeholder="23.136700"
-                value={form.latitude}
-                onChange={update("latitude")}
-              />
-            </label>
-            <label className="field">
-              <span>Longitud</span>
-              <input
-                type="number"
-                step="0.000001"
-                placeholder="-82.383300"
-                value={form.longitude}
-                onChange={update("longitude")}
-              />
             </label>
           </div>
         </section>

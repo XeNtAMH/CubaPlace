@@ -92,7 +92,7 @@ class Property(models.Model):
     )
 
     bedrooms = models.PositiveSmallIntegerField(default=0)
-    bathrooms = models.DecimalField(max_digits=3, decimal_places=1, default=0)
+    bathrooms = models.PositiveSmallIntegerField(default=0)
     area_m2 = models.PositiveIntegerField("metros cuadrados", default=0)
     land_m2 = models.PositiveIntegerField("metros de terreno", default=0)
     parking_spaces = models.PositiveSmallIntegerField(default=0)
@@ -102,13 +102,6 @@ class Property(models.Model):
     neighborhood = models.CharField("reparto / barrio", max_length=120, blank=True)
     city = models.CharField(max_length=120)
     province = models.CharField(max_length=120)
-    country = models.CharField(max_length=80, default="Cuba")
-    latitude = models.DecimalField(
-        max_digits=9, decimal_places=6, null=True, blank=True
-    )
-    longitude = models.DecimalField(
-        max_digits=9, decimal_places=6, null=True, blank=True
-    )
 
     amenities = models.JSONField(default=list, blank=True)
 

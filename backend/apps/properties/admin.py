@@ -82,9 +82,6 @@ class PropertyAdmin(admin.ModelAdmin):
                     "neighborhood",
                     "city",
                     "province",
-                    "country",
-                    "latitude",
-                    "longitude",
                 )
             },
         ),

@@ -177,17 +177,6 @@ export default function PropertyDetail() {
     }
   };
 
-  const mapSrc =
-    property.latitude && property.longitude
-      ? `https://www.openstreetmap.org/export/embed.html?bbox=${
-          Number(property.longitude) - 0.012
-        },${Number(property.latitude) - 0.008},${
-          Number(property.longitude) + 0.012
-        },${Number(property.latitude) + 0.008}&layer=mapnik&marker=${
-          property.latitude
-        },${property.longitude}`
-      : null;
-
   return (
     <div className="detail-page">
       <Seo
@@ -375,20 +364,10 @@ export default function PropertyDetail() {
                   <strong>{property.address}</strong>
                   <span>
                     {property.neighborhood ? `${property.neighborhood}, ` : ""}
-                    {property.city}, {property.province}, {property.country}
+                    {property.city}, {property.province}
                   </span>
                 </div>
               </div>
-              {mapSrc && (
-                <div className="map-wrap">
-                  <iframe
-                    title={`Mapa de ${property.title}`}
-                    src={mapSrc}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
-              )}
             </section>
 
             <p className="detail-meta">

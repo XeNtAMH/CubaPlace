@@ -320,7 +320,7 @@ Si en el futuro se integra una pasarela, se puede añadir un modelo de pagos o u
 | Clasificación | `property_type` (`house`, `apartment`, `land`, `commercial`, `other`), `listing_type` (`sale`, `rent`), `status` (`draft`, `published`, `sold`, `archived`) |
 | Precio | `price` Decimal(14,2), `currency` (USD, EUR, CUP, MLC) |
 | Medidas | `bedrooms`, `bathrooms`, `area_m2`, `land_m2`, `parking_spaces`, `year_built` |
-| Ubicación | `address`, `neighborhood`, `city`, `province`, `country`, `latitude`, `longitude` |
+| Ubicación | `address`, `neighborhood`, `city`, `province` |
 | Extras | `amenities` JSON (máx. 30), `contact_name`, `contact_phone`, `contact_whatsapp` |
 | Medios | `cover_image`, galería en `PropertyImage` |
 | Moderación | `is_featured`, `admin_hidden`, `admin_hidden_reason` |
