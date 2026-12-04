@@ -38,7 +38,7 @@ services:
       - key: EMAIL_HOST_PASSWORD
         sync: false
       - key: DEFAULT_FROM_EMAIL
-        value: "CubaPlace <no-reply@cubaplace.app>"
+        value: "CubaPlace <pedroglzzz08@gmail.com>"
       - key: BILLING_CARD_NUMBER
         sync: false
       - key: BILLING_CARD_HOLDER
