@@ -13,11 +13,11 @@ export function Footer() {
             directo y herramientas para vendedores y agencias.
           </p>
           <div className="footer-social">
-            <a href="mailto:soporte@cubaplace.app" aria-label="Correo">
+            <a href="mailto:pedroglzzz08@gmail.com" aria-label="Correo">
               <Mail size={18} />
             </a>
             <a
-              href="https://wa.me/5355550000"
+              href="https://wa.me/5356203081"
               target="_blank"
               rel="noreferrer"
               aria-label="WhatsApp"
@@ -43,11 +43,10 @@ export function Footer() {
 
         <div className="footer-col">
           <h4>Contacto</h4>
-          <a href="mailto:soporte@cubaplace.app">soporte@cubaplace.app</a>
-          <a href="https://wa.me/5355550000" target="_blank" rel="noreferrer">
-            WhatsApp +53 5555 0000
+          <a href="mailto:pedroglzzz08@gmail.com">pedroglzzz08@gmail.com</a>
+          <a href="https://wa.me/5356203081" target="_blank" rel="noreferrer">
+            WhatsApp +53 56203081
           </a>
-          <span className="footer-note">Lun–Vie · 9:00 a 17:00</span>
         </div>
       </div>
 

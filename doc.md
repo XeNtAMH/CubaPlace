@@ -534,8 +534,8 @@ Configuración recomendada en `.env`:
 ```env
 BILLING_CARD_NUMBER=0000 0000 0000 0000
 BILLING_CARD_HOLDER=Nombre del titular
-BILLING_CONTACT_PHONE=+53 5555 0000
-BILLING_CONTACT_EMAIL=soporte@cubaplace.app
+BILLING_CONTACT_PHONE=+53 56203081
+BILLING_CONTACT_EMAIL=pedroglzzz08@gmail.com
 ```
 
 Nunca se guardan números de tarjeta del vendedor ni datos sensibles de pago.
@@ -1620,8 +1620,8 @@ tiene una variable `CORS_ALLOWED_ORIGINS` manual, deben aparecer también allí.
 | `FRONTEND_URL` | No | `https://cubaplace.app` | Base de los enlaces de verificación y reset |
 | `BILLING_CARD_NUMBER` | No | `0000 0000 0000 0000` | Tarjeta BPA mostrada al vendedor |
 | `BILLING_CARD_HOLDER` | No | `Nombre del titular` | Titular de la tarjeta |
-| `BILLING_CONTACT_PHONE` | No | `+53 5555 0000` | WhatsApp de soporte |
-| `BILLING_CONTACT_EMAIL` | No | `soporte@cubaplace.app` | Correo de soporte |
+| `BILLING_CONTACT_PHONE` | No | `+53 56203081` | WhatsApp de soporte |
+| `BILLING_CONTACT_EMAIL` | No | `pedroglzzz08@gmail.com` | Correo de soporte |
 | `SUPABASE_S3_ENDPOINT` | No | `https://.../storage/v1/s3` | Endpoint S3 |
 | `SUPABASE_STORAGE_BUCKET` | No | `cubaplace` | Bucket |
 | `SUPABASE_S3_ACCESS_KEY` | No | `...` | Access key |
@@ -1635,8 +1635,8 @@ tiene una variable `CORS_ALLOWED_ORIGINS` manual, deben aparecer también allí.
 | Variable | Obligatoria | Ejemplo | Descripción |
 | --- | --- | --- | --- |
 | `VITE_API_URL` | Sí | `https://api.cubaplace.app/api` | URL base de la API |
-| `VITE_SUPPORT_WHATSAPP` | No | `5355550000` | WhatsApp de soporte (respaldo) |
-| `VITE_SUPPORT_EMAIL` | No | `soporte@cubaplace.app` | Correo de soporte (respaldo) |
+| `VITE_SUPPORT_WHATSAPP` | No | `5356203081` | WhatsApp de soporte (respaldo) |
+| `VITE_SUPPORT_EMAIL` | No | `pedroglzzz08@gmail.com` | Correo de soporte (respaldo) |
 | `VITE_BILLING_CARD_NUMBER` | No | `0000 0000 0000 0000` | Tarjeta BPA de respaldo si la API no la envía |
 | `VITE_BILLING_CARD_HOLDER` | No | `Nombre del titular` | Titular de respaldo |
 
@@ -1734,8 +1734,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/auth/login/ -Conte
 
 ## Contacto y soporte
 
-- Soporte: `soporte@cubaplace.app`
-- WhatsApp: `+53 5555 0000`
-- Horario: lunes a viernes, 9:00–17:00
+- Soporte: `pedroglzzz08@gmail.com`
+- WhatsApp: `+53 56203081`
 
 > Documento vivo: actualizar cuando cambien modelos, endpoints, planes, despliegue o decisiones de producto.

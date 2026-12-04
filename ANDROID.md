@@ -65,8 +65,8 @@ Edita `frontend/.env.android`:
 
 ```env
 VITE_API_URL=https://cubaplace-api.onrender.com/api
-VITE_SUPPORT_WHATSAPP=53XXXXXXXX
-VITE_SUPPORT_EMAIL=soporte@cubaplace.app
+VITE_SUPPORT_WHATSAPP=5356203081
+VITE_SUPPORT_EMAIL=pedroglzzz08@gmail.com
 VITE_BILLING_CARD_NUMBER=
 VITE_BILLING_CARD_HOLDER=
 ```
@@ -249,7 +249,7 @@ Prepara:
 - **Nombre:** CubaPlace.
 - **Descripción corta:** máximo 80 caracteres.
 - **Descripción completa:** máximo 4000 caracteres.
-- **Correo de contacto:** `soporte@cubaplace.app`.
+- **Correo de contacto:** `pedroglzzz08@gmail.com`.
 - **Política de privacidad:** `https://cubaplace.app/privacidad`.
 - **Eliminación de cuenta:** `https://cubaplace.app/eliminar-cuenta`.
 

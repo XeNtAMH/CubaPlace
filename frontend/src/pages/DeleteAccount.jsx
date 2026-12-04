@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Mail, Trash2 } from "lucide-react";
 import { usePageTitle } from "../lib/format";
 
-const SUPPORT_EMAIL = "soporte@cubaplace.app";
+const SUPPORT_EMAIL = "pedroglzzz08@gmail.com";
 
 export default function DeleteAccount() {
   usePageTitle("Eliminar mi cuenta");

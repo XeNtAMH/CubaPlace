@@ -22,7 +22,7 @@ export default function Privacy() {
             CubaPlace es el responsable del tratamiento de los datos personales
             que se recogen en esta plataforma. Para cualquier consulta puedes
             escribir a{" "}
-            <a href="mailto:soporte@cubaplace.app">soporte@cubaplace.app</a>.
+            <a href="mailto:pedroglzzz08@gmail.com">pedroglzzz08@gmail.com</a>.
           </p>
 
           <h2>2. Qué datos recogemos</h2>
@@ -109,7 +109,7 @@ export default function Privacy() {
           <p>
             Puedes solicitar acceso, rectificación, actualización o eliminación de
             tus datos, así como oponerte a determinados tratamientos. Escríbenos a{" "}
-            <a href="mailto:soporte@cubaplace.app">soporte@cubaplace.app</a> y
+            <a href="mailto:pedroglzzz08@gmail.com">pedroglzzz08@gmail.com</a> y
             atenderemos la solicitud en un plazo razonable.
           </p>
 

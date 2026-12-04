@@ -44,9 +44,9 @@ services:
       - key: BILLING_CARD_HOLDER
         sync: false
       - key: BILLING_CONTACT_PHONE
-        sync: false
+        value: "+53 56203081"
       - key: BILLING_CONTACT_EMAIL
-        value: "soporte@cubaplace.app"
+        value: "pedroglzzz08@gmail.com"
       - key: SUPABASE_S3_ENDPOINT
         sync: false
       - key: SUPABASE_STORAGE_BUCKET

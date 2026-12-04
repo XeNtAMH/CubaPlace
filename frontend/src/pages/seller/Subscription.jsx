@@ -16,8 +16,8 @@ import { Badge } from "../../components/Badge";
 import { PageLoading } from "../../components/Spinner";
 import { useToast } from "../../context/ToastContext";
 
-const SUPPORT_WHATSAPP = import.meta.env.VITE_SUPPORT_WHATSAPP || "5355550000";
-const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || "soporte@cubaplace.app";
+const SUPPORT_WHATSAPP = import.meta.env.VITE_SUPPORT_WHATSAPP || "5356203081";
+const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || "pedroglzzz08@gmail.com";
 const FALLBACK_CARD_NUMBER = import.meta.env.VITE_BILLING_CARD_NUMBER || "";
 const FALLBACK_CARD_HOLDER = import.meta.env.VITE_BILLING_CARD_HOLDER || "";
 
