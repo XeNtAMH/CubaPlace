@@ -20,11 +20,11 @@ services:
       - key: USE_X_FORWARDED_HOST
         value: "True"
       - key: FRONTEND_URL
-        value: "https://cubaplace.pedroglzzz08.workers.dev/" # Reemplaza por tu dominio real del Worker
+        value: "https://cubaplace.pedroglzzz08.workers.dev" # Reemplaza por tu dominio real del Worker
       - key: CORS_ALLOWED_ORIGINS
-        value: "https://cubaplace.pedroglzzz08.workers.dev/,https://www.cubaplace.app,https://localhost,http://localhost,capacitor://localhost"
+        value: "https://cubaplace.pedroglzzz08.workers.dev,https://www.cubaplace.app,https://localhost,http://localhost,capacitor://localhost"
       - key: CSRF_TRUSTED_ORIGINS
-        value: "https://cubaplace.pedroglzzz08.workers.dev/,https://cubaplace-api.onrender.com"
+        value: "https://cubaplace.pedroglzzz08.workers.dev,https://cubaplace-api.onrender.com"
       - key: DATABASE_URL
         sync: false
       - key: EMAIL_HOST

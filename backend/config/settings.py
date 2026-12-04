@@ -29,6 +29,11 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in env(name, default).split(",") if item.strip()]
 
 
+def env_origin_list(name: str, default: str = "") -> list[str]:
+    """Orígenes sin barra final: CORS y CSRF no admiten path."""
+    return [item.rstrip("/") for item in env_list(name, default)]
+
+
 SECRET_KEY = env(
     "DJANGO_SECRET_KEY",
     "dev-only-insecure-key-change-me-0123456789-abcdefghijklmnopqrstuvwxyz",
@@ -258,13 +263,15 @@ SPECTACULAR_SETTINGS = {
 # ---------------------------------------------------------------------------
 # CORS / CSRF
 # ---------------------------------------------------------------------------
-CORS_ALLOWED_ORIGINS = env_list(
+CORS_ALLOWED_ORIGINS = env_origin_list(
     "CORS_ALLOWED_ORIGINS",
     # Web local + orígenes internos de Capacitor en Android.
     "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173,"
     "https://localhost,http://localhost,capacitor://localhost",
 )
-CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "http://localhost:5173")
+CSRF_TRUSTED_ORIGINS = env_origin_list(
+    "CSRF_TRUSTED_ORIGINS", "http://localhost:5173"
+)
 CORS_ALLOW_CREDENTIALS = False
 CORS_URLS_REGEX = r"^/api/.*$"
 
