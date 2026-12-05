@@ -13,7 +13,7 @@ export default function Privacy() {
             <ShieldCheck size={14} /> Transparencia
           </span>
           <h1>Política de privacidad</h1>
-          <p>Última actualización: 3 de diciembre de 2026.</p>
+          <p>Última actualización: 4 de diciembre de 2026.</p>
         </div>
 
         <article className="panel legal-content">
@@ -33,7 +33,7 @@ export default function Privacy() {
             </li>
             <li>
               Datos de los anuncios: descripción, dirección, municipio,
-              provincia, precio, coordenadas y fotografías del inmueble.
+              provincia, precio y fotografías del inmueble.
             </li>
             <li>
               Mensajes que un comprador envía a un vendedor a través de los
@@ -56,8 +56,10 @@ export default function Privacy() {
             <li>Crear y mantener tu cuenta y autenticar tu acceso.</li>
             <li>Publicar y mostrar los anuncios que creas.</li>
             <li>Poner en contacto a compradores y vendedores.</li>
-            <li>Enviar correos de verificación y recuperación de contraseña.</li>
-            <li>Gestionar suscripciones, soporte y seguridad de la plataforma.</li>
+            <li>
+              Gestionar la activación de la cuenta, la suscripción, el soporte y
+              la seguridad de la plataforma.
+            </li>
             <li>Cumplir obligaciones legales y prevenir fraudes o abusos.</li>
           </ul>
 
@@ -70,8 +72,11 @@ export default function Privacy() {
             <li>Supabase, para la base de datos y el almacenamiento de imágenes.</li>
             <li>Render, para alojar el backend y la API.</li>
             <li>Cloudflare, para servir el sitio web y proteger el tráfico.</li>
-            <li>Brevo, para el envío de correos transaccionales.</li>
           </ul>
+          <p>
+            Si descargas la aplicación desde Google Play, Google puede tratar
+            datos técnicos propios de la tienda conforme a su propia política.
+          </p>
           <p>
             Estos proveedores pueden tratar datos fuera de Cuba. Lo hacemos con
             medidas contractuales y técnicas razonables para proteger la
@@ -97,12 +102,12 @@ export default function Privacy() {
           <h2>7. Conservación</h2>
           <p>
             Conservamos los datos mientras tu cuenta esté activa o mientras sean
-            necesarios para prestar el servicio. Puedes solicitar la eliminación
-            de tu cuenta desde la página{" "}
-            <Link to="/eliminar-cuenta">Eliminar mi cuenta</Link> o escribiendo a
-            nuestro correo de soporte. Algunos datos
-            pueden conservarse durante el plazo necesario para cumplir
-            obligaciones legales o resolver reclamaciones.
+            necesarios para prestar el servicio. Puedes eliminar tu cuenta
+            directamente desde el panel de vendedor de la aplicación, desde la
+            página <Link to="/eliminar-cuenta">Eliminar mi cuenta</Link> o
+            escribiendo a nuestro correo de soporte. Algunos datos pueden
+            conservarse durante el plazo necesario para cumplir obligaciones
+            legales o resolver reclamaciones.
           </p>
 
           <h2>8. Tus derechos</h2>

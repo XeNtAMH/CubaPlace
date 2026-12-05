@@ -3,6 +3,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (
     ChangePasswordView,
+    DeleteAccountView,
     LoginView,
     LogoutView,
     MeView,
@@ -16,4 +17,9 @@ urlpatterns = [
     path("auth/logout/", LogoutView.as_view(), name="logout"),
     path("auth/me/", MeView.as_view(), name="me"),
     path("auth/change-password/", ChangePasswordView.as_view(), name="change-password"),
+    path(
+        "auth/delete-account/",
+        DeleteAccountView.as_view(),
+        name="delete-account",
+    ),
 ]

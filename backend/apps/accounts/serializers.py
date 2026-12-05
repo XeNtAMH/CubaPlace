@@ -130,3 +130,25 @@ class ChangePasswordSerializer(serializers.Serializer):
         except DjangoValidationError as exc:
             raise serializers.ValidationError(list(exc.messages)) from exc
         return value
+
+
+class DeleteAccountSerializer(serializers.Serializer):
+    """Confirma la eliminación de la propia cuenta.
+
+    Se exige la contraseña actual y la palabra ELIMINAR para evitar borrados
+    accidentales. Google Play exige que cualquier app con cuentas permita
+    eliminarlas desde dentro de la propia app.
+    """
+
+    password = serializers.CharField(write_only=True)
+    confirm = serializers.CharField(write_only=True)
+
+    def validate_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError("La contraseña no es correcta.")
+        return value
+
+    def validate_confirm(self, value):
+        if value.strip().upper() != "ELIMINAR":
+            raise serializers.ValidationError("Escribe ELIMINAR para confirmar.")
+        return value

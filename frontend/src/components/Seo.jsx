@@ -3,6 +3,7 @@ import { useEffect } from "react";
 const SITE_NAME = "CubaPlace";
 const DEFAULT_DESCRIPTION =
   "CubaPlace: casas, apartamentos y terrenos en Cuba. Explora sin registrarte y contacta directo al vendedor.";
+const DEFAULT_IMAGE = "/og-image.png";
 
 function absoluteUrl(path) {
   if (!path) return window.location.origin;
@@ -62,7 +63,7 @@ export function Seo({
     const canonical = absoluteUrl(
       path || `${window.location.pathname}${window.location.search}`,
     );
-    const absoluteImage = image ? absoluteUrl(image) : "";
+    const absoluteImage = absoluteUrl(image || DEFAULT_IMAGE);
 
     document.title = pageTitle;
     upsertMeta("name", "description", description);
@@ -75,7 +76,7 @@ export function Seo({
     upsertMeta("property", "og:locale", "es_CU");
     upsertMeta("property", "og:url", canonical);
     if (absoluteImage) upsertMeta("property", "og:image", absoluteImage);
-    upsertMeta("name", "twitter:card", absoluteImage ? "summary_large_image" : "summary");
+    upsertMeta("name", "twitter:card", "summary_large_image");
     upsertMeta("name", "twitter:title", pageTitle);
     upsertMeta("name", "twitter:description", description);
     if (absoluteImage) upsertMeta("name", "twitter:image", absoluteImage);

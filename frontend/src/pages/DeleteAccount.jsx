@@ -16,6 +16,10 @@ export default function DeleteAccount() {
           </span>
           <h1>Eliminar mi cuenta</h1>
           <p>Puedes solicitar la eliminación de tu cuenta y de tus datos personales en cualquier momento.</p>
+          <p>
+            Si usas la aplicación, también puedes eliminarla directamente desde
+            tu panel de vendedor, en la sección «Mi cuenta».
+          </p>
         </div>
 
         <article className="panel legal-content">

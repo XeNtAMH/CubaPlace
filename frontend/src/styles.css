@@ -4955,3 +4955,36 @@ ol {
     padding: 24px 20px;
   }
 }
+
+/* Zona de eliminación de cuenta (panel del vendedor) */
+.danger-panel {
+  border: 1px solid rgba(180, 35, 24, 0.25);
+}
+
+.danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: rgba(180, 35, 24, 0.06);
+}
+
+.danger-zone div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.danger-zone strong {
+  color: #b42318;
+  font-size: 0.98rem;
+}
+
+.danger-zone span {
+  color: var(--muted);
+  font-size: 0.88rem;
+  max-width: 60ch;
+}

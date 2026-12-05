@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Building2,
@@ -8,14 +8,17 @@ import {
   Inbox,
   Plus,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import { api, getErrorMessage } from "../../lib/api";
 import { formatCompact, formatDate, timeAgo, usePageTitle } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
+import { useToast } from "../../context/ToastContext";
 import { DashHeader, StatCard } from "../../components/DashHeader";
 import { PageLoading } from "../../components/Spinner";
 import { Badge } from "../../components/Badge";
 import { EmptyState } from "../../components/EmptyState";
+import { Modal } from "../../components/Modal";
 import { LEAD_STATUS, VISIBILITY } from "../../lib/constants";
 
 function greeting() {
@@ -27,10 +30,17 @@ function greeting() {
 
 export default function SellerDashboard() {
   usePageTitle("Panel de vendedor");
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const toast = useToast();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -49,6 +59,32 @@ export default function SellerDashboard() {
       active = false;
     };
   }, []);
+
+  const closeDelete = () => {
+    if (deleting) return;
+    setDeleteOpen(false);
+    setDeleteError("");
+    setDeletePassword("");
+    setDeleteConfirm("");
+  };
+
+  const handleDeleteAccount = async (event) => {
+    event.preventDefault();
+    setDeleteError("");
+    setDeleting(true);
+    try {
+      await api.post("/auth/delete-account/", {
+        password: deletePassword,
+        confirm: deleteConfirm,
+      });
+      toast.success("Tu cuenta y tus datos fueron eliminados.");
+      await logout();
+      navigate("/", { replace: true });
+    } catch (err) {
+      setDeleteError(getErrorMessage(err));
+      setDeleting(false);
+    }
+  };
 
   if (loading) return <PageLoading label="Cargando tu panel..." />;
   if (error) return <div className="alert alert-error">{error}</div>;
@@ -294,6 +330,90 @@ export default function SellerDashboard() {
           </Link>
         </div>
       </section>
+
+      {!isAdmin && (
+        <section className="panel danger-panel">
+          <div className="panel-head">
+            <div>
+              <h2>Mi cuenta</h2>
+              <p>Gestiona la eliminación de tu cuenta y de tus datos.</p>
+            </div>
+          </div>
+          <div className="danger-zone">
+            <div>
+              <strong>Eliminar mi cuenta</strong>
+              <span>
+                Se borrarán tu cuenta, tus anuncios, tus fotos y los contactos
+                recibidos. Esta acción no se puede deshacer.
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 size={16} /> Eliminar mi cuenta
+            </button>
+          </div>
+        </section>
+      )}
+
+      <Modal
+        open={deleteOpen}
+        onClose={closeDelete}
+        title="Eliminar mi cuenta"
+        description="Esta acción es permanente. Escribe ELIMINAR y tu contraseña para confirmar."
+        size="sm"
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={closeDelete}
+              disabled={deleting}
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              form="delete-account-form"
+              className="btn btn-danger"
+              disabled={deleting}
+            >
+              {deleting ? "Eliminando..." : "Eliminar definitivamente"}
+            </button>
+          </>
+        }
+      >
+        <form
+          id="delete-account-form"
+          className="modal-form"
+          onSubmit={handleDeleteAccount}
+        >
+          {deleteError && <div className="alert alert-error">{deleteError}</div>}
+          <label className="field">
+            <span>Escribe ELIMINAR</span>
+            <input
+              type="text"
+              value={deleteConfirm}
+              onChange={(event) => setDeleteConfirm(event.target.value)}
+              placeholder="ELIMINAR"
+              autoComplete="off"
+              required
+            />
+          </label>
+          <label className="field">
+            <span>Contraseña actual</span>
+            <input
+              type="password"
+              value={deletePassword}
+              onChange={(event) => setDeletePassword(event.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </label>
+        </form>
+      </Modal>
     </div>
   );
 }
