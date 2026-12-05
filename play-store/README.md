@@ -70,13 +70,14 @@ CubaPlace: inmuebles en Cuba, más cerca de ti.
 Datos que la app recoge y comparte:
 
 - **Información personal:** nombre, correo electrónico, teléfono y WhatsApp.
-- **Ubicación aproximada:** provincia, municipio y dirección del inmueble (no GPS).
+- **Dirección:** la dirección del inmueble, que introduce el vendedor (no es GPS).
 - **Fotos:** imágenes de los inmuebles publicados.
 - **Mensajes:** consultas enviadas a los vendedores.
 - **Información de la cuenta:** estado de la suscripción y fechas de vencimiento.
 
 Respuestas:
 
+- **Ubicación aproximada del dispositivo:** No. La app no usa GPS ni permisos de ubicación.
 - ¿Se comparten con terceros? Sí, con proveedores de infraestructura (Supabase, Render y Cloudflare) solo para operar el servicio.
 - ¿Se cifran en tránsito? Sí.
 - ¿Se puede solicitar la eliminación? Sí, dentro de la app y en la web.
