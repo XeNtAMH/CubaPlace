@@ -17,7 +17,9 @@ const PRIVATE_PATHS = [
   "/verificar-correo",
 ];
 
-const PROXIED_PATHS = ["/api/", "/robots.txt", "/sitemap.xml"];
+// robots.txt se sirve como archivo estático desde ./dist para que Googlebot
+// nunca reciba el "Disallow: /" que Render devuelve cuando el servicio duerme.
+const PROXIED_PATHS = ["/api/", "/sitemap.xml"];
 
 function normalizedOrigin(value) {
   return (value || "https://cubaplace-api.onrender.com").replace(/\/+$/, "");
@@ -76,7 +78,7 @@ async function proxyToApi(request, env, url) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     init.body = request.body;
   }
-  if (url.pathname === "/robots.txt" || url.pathname === "/sitemap.xml") {
+  if (url.pathname === "/sitemap.xml") {
     init.cf = { cacheTtl: 3600, cacheEverything: true };
   }
 

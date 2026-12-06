@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+# Rutas privadas
+Disallow: /admin
+Disallow: /vender
+Disallow: /login
+Disallow: /registro
+Disallow: /recuperar-contrasena
+Disallow: /restablecer-contrasena
+Disallow: /verificar-correo
+Disallow: /api/
+
+Sitemap: https://cubaplace.pedroglzzz08.workers.dev/sitemap.xml
