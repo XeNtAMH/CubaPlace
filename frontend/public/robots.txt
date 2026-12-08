@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 
+# CubaPlace robots v2
 # Rutas privadas
 Disallow: /admin
 Disallow: /vender

@@ -2,8 +2,8 @@
  * Cloudflare Worker para CubaPlace.
  *
  * - Sirve la SPA compilada desde ./dist.
- * - Proxifica /api, /robots.txt y /sitemap.xml hacia Render para que el
- *   frontend y la API compartan origen (sin CORS en el navegador).
+ * - Proxifica /api y /sitemap.xml hacia Render para que el frontend y la API
+ *   compartan origen (sin CORS en el navegador).
  * - Añade cabeceras de seguridad y evita indexar rutas privadas.
  */
 
@@ -19,6 +19,8 @@ const PRIVATE_PATHS = [
 
 // robots.txt se sirve como archivo estático desde ./dist para que Googlebot
 // nunca reciba el "Disallow: /" que Render devuelve cuando el servicio duerme.
+// Además se marca como no cacheable para que ningún borde de Cloudflare pueda
+// conservar una copia antigua (pasó el 4/12: Google leyó 26 bytes obsoletos).
 const PROXIED_PATHS = ["/api/", "/sitemap.xml"];
 
 function normalizedOrigin(value) {
@@ -104,6 +106,11 @@ export default {
 
     const response = await env.ASSETS.fetch(request);
     const headers = applySecurityHeaders(new Headers(response.headers), apiOrigin);
+
+    if (url.pathname === "/robots.txt") {
+      headers.set("Content-Type", "text/plain; charset=utf-8");
+      headers.set("Cache-Control", "no-store, max-age=0");
+    }
 
     const isPrivate = PRIVATE_PATHS.some(
       (path) => url.pathname === path || url.pathname.startsWith(`${path}/`),
