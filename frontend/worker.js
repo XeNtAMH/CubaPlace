@@ -2,8 +2,8 @@
  * Cloudflare Worker para CubaPlace.
  *
  * - Sirve la SPA compilada desde ./dist.
- * - Proxifica /api y /sitemap.xml hacia Render para que el frontend y la API
- *   compartan origen (sin CORS en el navegador).
+ * - Proxifica /api hacia Render para que el frontend y la API compartan
+ *   origen (sin CORS en el navegador).
  * - Añade cabeceras de seguridad y evita indexar rutas privadas.
  */
 
@@ -17,11 +17,11 @@ const PRIVATE_PATHS = [
   "/verificar-correo",
 ];
 
-// robots.txt se sirve como archivo estático desde ./dist para que Googlebot
-// nunca reciba el "Disallow: /" que Render devuelve cuando el servicio duerme.
-// Además se marca como no cacheable para que ningún borde de Cloudflare pueda
-// conservar una copia antigua (pasó el 4/12: Google leyó 26 bytes obsoletos).
-const PROXIED_PATHS = ["/api/", "/sitemap.xml"];
+// robots.txt y sitemap.xml se sirven como archivos estáticos desde ./dist para
+// que Googlebot nunca dependa de Render (que tarda ~30 s en despertar y puede
+// devolver un "Disallow: /" genérico). El sitemap estático cubre las páginas
+// públicas; los anuncios se descubren recorriendo /propiedades.
+const PROXIED_PATHS = ["/api/"];
 
 function normalizedOrigin(value) {
   return (value || "https://cubaplace-api.onrender.com").replace(/\/+$/, "");
@@ -79,9 +79,6 @@ async function proxyToApi(request, env, url) {
   };
   if (request.method !== "GET" && request.method !== "HEAD") {
     init.body = request.body;
-  }
-  if (url.pathname === "/sitemap.xml") {
-    init.cf = { cacheTtl: 3600, cacheEverything: true };
   }
 
   const response = await fetch(target, init);
