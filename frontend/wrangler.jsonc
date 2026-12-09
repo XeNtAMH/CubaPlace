@@ -3,6 +3,9 @@
   "name": "cubaplace",
   "main": "worker.js",
   "compatibility_date": "2026-12-03",
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  },
   "observability": {
     "enabled": true
   },

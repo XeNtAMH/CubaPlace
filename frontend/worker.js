@@ -92,6 +92,20 @@ async function proxyToApi(request, env, url) {
   });
 }
 
+async function keepApiAwake(env) {
+  const apiOrigin = normalizedOrigin(env.API_ORIGIN);
+  try {
+    await fetch(`${apiOrigin}/api/health/`, {
+      method: "GET",
+      headers: { "User-Agent": "CubaPlace-KeepAlive/1.0" },
+      signal: AbortSignal.timeout(25000),
+    });
+  } catch {
+    // Si Render está arrancando, el primer latido puede cortarse; el siguiente
+    // latido (10 minutos después) ya lo encontrará despierto.
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -122,5 +136,11 @@ export default {
       statusText: response.statusText,
       headers,
     });
+  },
+
+  // Cron de Cloudflare (cada 10 minutos): mantiene despierta la API de Render.
+  // Render duerme tras 15 minutos sin tráfico; este latido llega antes.
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(keepApiAwake(env));
   },
 };
