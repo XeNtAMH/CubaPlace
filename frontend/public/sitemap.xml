@@ -11,6 +11,11 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://cubaplace.pedroglzzz08.workers.dev/descargar</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://cubaplace.pedroglzzz08.workers.dev/privacidad</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>

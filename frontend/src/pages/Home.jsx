@@ -5,10 +5,12 @@ import {
   BadgeCheck,
   Building2,
   CheckCircle2,
+  Download,
   Handshake,
   MapPin,
   MessageSquare,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
@@ -30,6 +32,9 @@ const CITIES = [
   "Holguín",
 ];
 
+const ANDROID_RELEASE =
+  "https://github.com/XeNtAMH/CubaPlace/releases/latest";
+
 export default function Home() {
   const [featured, setFeatured] = useState([]);
   const [latest, setLatest] = useState([]);
@@ -49,9 +54,19 @@ export default function Home() {
             api.get("/stats/"),
           ]);
         if (!active) return;
-        setFeatured(featuredResponse.data || []);
-        setLatest(latestResponse.data.results || []);
-        setStats(statsResponse.data);
+        setFeatured(
+          Array.isArray(featuredResponse.data) ? featuredResponse.data : [],
+        );
+        setLatest(
+          Array.isArray(latestResponse.data?.results)
+            ? latestResponse.data.results
+            : [],
+        );
+        setStats(
+          statsResponse.data && typeof statsResponse.data === "object"
+            ? statsResponse.data
+            : null,
+        );
       } catch {
         // La portada es resiliente: si falla una sección, el resto se muestra.
       } finally {
@@ -268,6 +283,58 @@ export default function Home() {
                 <MapPin size={16} /> {city}
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="app-band" id="app">
+        <div className="container app-band-grid">
+          <div className="app-band-copy">
+            <span className="eyebrow">
+              <Smartphone size={14} /> App para Android
+            </span>
+            <h2>Lleva CubaPlace en tu teléfono.</h2>
+            <p>
+              Descarga la app gratis y explora inmuebles desde cualquier lugar.
+              Sin anuncios y sin registro para compradores.
+            </p>
+            <div className="app-band-actions">
+              <a
+                className="btn btn-accent"
+                href={ANDROID_RELEASE}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Download size={17} /> Descargar para Android
+              </a>
+              <Link to="/descargar" className="app-band-link">
+                Ver instrucciones <ArrowRight size={15} />
+              </Link>
+            </div>
+            <span className="app-band-note">
+              Versión 1.0.0 · Android 7+ · 4,04 MB
+            </span>
+          </div>
+
+          <div className="app-band-visual" aria-hidden="true">
+            <div className="app-phone">
+              <div className="app-phone-screen">
+                <img
+                  src="/icon-192.png"
+                  alt=""
+                  width="84"
+                  height="84"
+                  loading="lazy"
+                />
+                <strong>CubaPlace</strong>
+                <span>Inmuebles en Cuba</span>
+                <div className="app-phone-rows">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

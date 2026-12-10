@@ -123,6 +123,15 @@ export default {
       headers.set("Cache-Control", "no-store, max-age=0");
     }
 
+    // El APK se sirve como descarga directa y se cachea de forma agresiva:
+    // el nombre del archivo incluye la versión, así que nunca queda obsoleto.
+    if (url.pathname.startsWith("/descargas/")) {
+      headers.set("Content-Type", "application/vnd.android.package-archive");
+      headers.set("Content-Disposition", "attachment");
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      headers.set("X-Robots-Tag", "noindex");
+    }
+
     const isPrivate = PRIVATE_PATHS.some(
       (path) => url.pathname === path || url.pathname.startsWith(`${path}/`),
     );

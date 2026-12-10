@@ -70,6 +70,9 @@ export function Navbar() {
           <NavLink to="/vender" className="nav-link nav-link-sell">
             Vender
           </NavLink>
+          <NavLink to="/descargar" className="nav-link">
+            Descargar
+          </NavLink>
 
           <div className="nav-mobile-actions">
             {user ? (

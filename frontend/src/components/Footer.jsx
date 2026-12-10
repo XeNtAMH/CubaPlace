@@ -32,6 +32,7 @@ export function Footer() {
           <Link to="/propiedades?listing_type=sale">Comprar</Link>
           <Link to="/propiedades?listing_type=rent">Alquilar</Link>
           <Link to="/propiedades">Todos los inmuebles</Link>
+          <Link to="/descargar">App para Android</Link>
         </div>
 
         <div className="footer-col">

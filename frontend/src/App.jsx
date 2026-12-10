@@ -9,6 +9,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import Privacy from "./pages/Privacy";
+import DownloadPage from "./pages/Download";
 import DeleteAccount from "./pages/DeleteAccount";
 import NotFound from "./pages/NotFound";
 import SellerDashboard from "./pages/seller/Dashboard";
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="registro" element={<Register />} />
         <Route path="recuperar-contrasena" element={<ForgotPassword />} />
         <Route path="privacidad" element={<Privacy />} />
+        <Route path="descargar" element={<DownloadPage />} />
         <Route path="eliminar-cuenta" element={<DeleteAccount />} />
         <Route path="*" element={<NotFound />} />
       </Route>
