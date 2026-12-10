@@ -42,3 +42,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# APK listo para publicar (no se versiona)
+/release/
